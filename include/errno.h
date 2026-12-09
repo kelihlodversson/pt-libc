@@ -34,5 +34,8 @@ extern int errno;
 #define ENOTCONN 318
 #define ESHUTDOWN 319
 #define ECONNREFUSED 321
+#define ETIMEDOUT 320
+#define EALREADY 324
+#define EINPROGRESS 325
 #define EAGAIN 326
 #define EWOULDBLOCK EAGAIN
