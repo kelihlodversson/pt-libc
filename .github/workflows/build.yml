@@ -95,7 +95,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: kelihlodversson/pTOS
-          ref: fe67549c80a4a89069c1dc9b6ce7eafd64391915
+          # Use a kernel with the matching native descriptor opcodes.
+          ref: 4555121daa4441a8811a40c6fcf7c827871711f0
           submodules: recursive
       - uses: actions/checkout@v4
         with:

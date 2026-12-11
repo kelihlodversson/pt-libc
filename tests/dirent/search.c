@@ -13,6 +13,7 @@ __ino_t __inode;
 static _DTA original, *dta = &original;
 static long open_error, opened, closed;
 static int positions[64];
+#define NATIVE_FD_BASE 65536L
 static const char *expected_dir = ".";
 static int deny_allocation, allocations, allocation_calls, entry_reads;
 
@@ -102,14 +103,22 @@ long Fopen(const char *p, short mode)
     assert((mode & ~FO_SHORTNAME) == (FO_DIRECTORY | FO_NOINHERIT |
                                       (expect_private ? FO_CLOFORK : 0)));
     fd = Dopendir(p, !!(mode & FO_SHORTNAME));
-    if (fd >= 0) short_mode[fd] = !!(mode & FO_SHORTNAME);
+    if (fd >= 0) {
+        short_mode[fd] = !!(mode & FO_SHORTNAME);
+        fd += NATIVE_FD_BASE;
+    }
     return fd;
 }
-long Fclose(short fd) { return Dclosedir(fd); }
-long Fseek(long offset, short fd, short whence)
+long Fclose(gemdos_fd_t fd)
+{
+    assert(fd > NATIVE_FD_BASE && fd < NATIVE_FD_BASE + 64);
+    return Dclosedir(fd - NATIVE_FD_BASE);
+}
+long Fseek(long offset, gemdos_fd_t fd, short whence)
 {
     assert(!offset && !whence);
-    return Drewinddir(fd);
+    assert(fd > NATIVE_FD_BASE && fd < NATIVE_FD_BASE + 64);
+    return Drewinddir(fd - NATIVE_FD_BASE);
 }
 
 static long cursor_record(long handle, void *buf)
@@ -136,15 +145,17 @@ static long cursor_record(long handle, void *buf)
     return h.reclen;
 }
 
-long Dreadents(short fd, void *out, unsigned long size, unsigned long flags)
+long Dreadents(gemdos_fd_t fd, void *out, unsigned long size, unsigned long flags)
 {
     struct ptos_dirent h = { .reclen = 32, .flags = DENT_INO, .ino = 0x81234567, .namelen = 7 };
+    if (fd < 0) return open_error == -ENOSYS ? -ENOSYS : -EBADF;
+    assert(fd > NATIVE_FD_BASE && fd < NATIVE_FD_BASE + 64);
+    fd -= NATIVE_FD_BASE;
     if (flags & DENT_SINGLE) {
         entry_reads++;
         assert(fd > 0 && size == PTOS_DENT_MAX && (flags >> 16) >= 8);
         return cursor_record(fd, out);
     }
-    if (fd < 0) return open_error == -ENOSYS ? -ENOSYS : -EBADF;
     assert(!flags && size >= 32);
     if (positions[fd]++) return 0;
     memcpy(out, &h, sizeof(h));
