@@ -11,7 +11,7 @@ static long open_directory(const char *path, short mode, short flags)
     if (mode != 0 && mode != 1) return PTOS_DIR_ERANGE;
     fd = Fopen(path, FO_DIRECTORY | FO_NOINHERIT | flags | (mode ? FO_SHORTNAME : 0));
     if (fd < 0) return fd;
-    return (uint16_t)fd;
+    return fd;
 }
 
 long cmpt_dopendir(const char *path, short mode)
@@ -132,7 +132,7 @@ static long decode_entry(unsigned char *buf, long r, short size,
     return 0;
 }
 
-long __cmpt_read_entry(short fd, unsigned char *scratch,
+long __cmpt_read_entry(gemdos_fd_t fd, unsigned char *scratch,
                        short size, void *name, XATTR *attr, long *status)
 {
     long r = Dreadents(fd, scratch, PTOS_DENT_MAX,

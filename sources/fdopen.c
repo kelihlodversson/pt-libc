@@ -4,7 +4,7 @@
 #include "lib.h"
 
 
-FILE *fdopen(int fd, const char *mode)
+FILE *fdopen(__ptos_fd_t fd, const char *mode)
 {
     FILE* fp;
 

@@ -2,6 +2,7 @@
 #define _MINT_CMPT_H
 
 #include <mint/dossearch.h>
+#include <mint/native_fd.h>
 #include <mint/poll.h>
 
 __BEGIN_DECLS
@@ -34,15 +35,13 @@ long cmpt_search_close(mint_dos_search *search);
 typedef struct {
     struct {
         _DTA *dta;
-        union {
-            mint_dos_search cursor; /* Retain the published slot size and alignment. */
-            struct {
-                uint32_t generation;
-                short fd, attributes;
-                char pattern[11];
-            } saved;
-        };
-        unsigned char busy;
+        struct {
+            uint32_t generation;
+            gemdos_fd_t fd;
+            short attributes;
+            char pattern[11];
+            unsigned char busy;
+        } saved;
     } slots[8];
     unsigned char order[8], used, lock;
 } cmpt_search_set;

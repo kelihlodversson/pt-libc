@@ -11,7 +11,7 @@
 #include "lib.h"
 
 
-int getftime(int handle, struct ftime* ftimep)
+int getftime(__ptos_fd_t handle, struct ftime* ftimep)
 {
 	if (handle < 0 || Fseek(0, handle, SEEK_CUR) < 0)
     {

@@ -54,6 +54,13 @@ typedef int __pid_t;		/* Type of process identifications.  */
 
 typedef long loff_t;
 
+/* pTOS file descriptors stay 32 bits in the short-int multilib. */
+#if defined(__ptos__)
+typedef __int32_t __ptos_fd_t;
+#else
+typedef int __ptos_fd_t;
+#endif
+
 #ifndef __gid_t_defined
 typedef __gid_t gid_t;
 # define __gid_t_defined 1

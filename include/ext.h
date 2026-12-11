@@ -107,8 +107,8 @@ void getdate(struct date *dateRec);
 void gettime(struct time *timeRec);
 void setdate(struct date *dateRec);
 void settime(struct time *timeRec);
-int getftime(int handle, struct ftime *ftimep);
-int setftime(int handle, struct ftime *ftimep);
+int getftime(__ptos_fd_t handle, struct ftime *ftimep);
+int setftime(__ptos_fd_t handle, struct ftime *ftimep);
 
 struct tm* ftimtotm(struct ftime *f);
 
@@ -120,11 +120,11 @@ int getch(void);
 int getche(void);
 int putch(int c);
 
-int fstat(int handle, struct stat *buff);
+int fstat(__ptos_fd_t handle, struct stat *buff);
 int stat(const char *path, struct stat *buff);
 
-int isatty(int handle);
-long filelength(int handle);
+int isatty(__ptos_fd_t handle);
+long filelength(__ptos_fd_t handle);
 
 size_t coreleft(void);
 

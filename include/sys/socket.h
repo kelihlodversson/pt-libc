@@ -85,23 +85,23 @@ extern "C" {
 struct cmsghdr *__ptos_cmsg_nxthdr(const struct msghdr *, const struct cmsghdr *);
 #define CMSG_NXTHDR(m, c) __ptos_cmsg_nxthdr(m, c)
 
-int socket(int, int, int);
-int socketpair(int, int, int, int [2]);
-int bind(int, const struct sockaddr *, socklen_t);
-int connect(int, const struct sockaddr *, socklen_t);
-int listen(int, int);
-int accept(int, struct sockaddr *, socklen_t *);
-int shutdown(int, int);
-int getsockname(int, struct sockaddr *, socklen_t *);
-int getpeername(int, struct sockaddr *, socklen_t *);
-int getsockopt(int, int, int, void *, socklen_t *);
-int setsockopt(int, int, int, const void *, socklen_t);
-ssize_t send(int, const void *, size_t, long);
-ssize_t recv(int, void *, size_t, long);
-ssize_t sendto(int, const void *, size_t, long, const struct sockaddr *, socklen_t);
-ssize_t recvfrom(int, void *, size_t, long, struct sockaddr *, socklen_t *);
-ssize_t sendmsg(int, const struct msghdr *, long);
-ssize_t recvmsg(int, struct msghdr *, long);
+__ptos_fd_t socket(int, int, int);
+int socketpair(int, int, int, __ptos_fd_t [2]);
+int bind(__ptos_fd_t, const struct sockaddr *, socklen_t);
+int connect(__ptos_fd_t, const struct sockaddr *, socklen_t);
+int listen(__ptos_fd_t, int);
+__ptos_fd_t accept(__ptos_fd_t, struct sockaddr *, socklen_t *);
+int shutdown(__ptos_fd_t, int);
+int getsockname(__ptos_fd_t, struct sockaddr *, socklen_t *);
+int getpeername(__ptos_fd_t, struct sockaddr *, socklen_t *);
+int getsockopt(__ptos_fd_t, int, int, void *, socklen_t *);
+int setsockopt(__ptos_fd_t, int, int, const void *, socklen_t);
+ssize_t send(__ptos_fd_t, const void *, size_t, long);
+ssize_t recv(__ptos_fd_t, void *, size_t, long);
+ssize_t sendto(__ptos_fd_t, const void *, size_t, long, const struct sockaddr *, socklen_t);
+ssize_t recvfrom(__ptos_fd_t, void *, size_t, long, struct sockaddr *, socklen_t *);
+ssize_t sendmsg(__ptos_fd_t, const struct msghdr *, long);
+ssize_t recvmsg(__ptos_fd_t, struct msghdr *, long);
 
 #ifdef __cplusplus
 }

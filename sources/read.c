@@ -4,7 +4,7 @@
 #include <errno.h>
 #include "lib.h"
 
-ssize_t read(int fd, void *buf, size_t nbytes)
+ssize_t read(__ptos_fd_t fd, void *buf, size_t nbytes)
 {
     long result;
 

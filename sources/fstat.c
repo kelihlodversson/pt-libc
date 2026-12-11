@@ -6,7 +6,7 @@
 
 #define X_MAGIC   0x601a
 
-int fstat(int handle, struct stat *buff)
+int fstat(__ptos_fd_t handle, struct stat *buff)
 {
     long fpos;
     long ftime;

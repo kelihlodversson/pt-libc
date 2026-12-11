@@ -24,6 +24,8 @@
 # include <mint/ostruct.h>
 #endif
 
+#include <mint/native_fd.h>
+
 __BEGIN_DECLS
 
 #if defined(__arm__)
@@ -144,30 +146,70 @@ _DTA *Fgetdta(void);
        (long)trap_1_wl((short)(0x3A),(long)(path))
 #define	       Dsetpath(path)					       \
        (long)trap_1_wl((short)(0x3B),(long)(path))
+#if MINT_NATIVE_FDS
+#define Fcreate(fn,mode) \
+    ((long)trap_1_wlw(GEMDOS_FCREATE32,(long)(fn),(short)(mode)))
+#else
 #define	       Fcreate(fn,mode)					       \
        (long)trap_1_wlw((short)(0x3C),(long)(fn),(short)(mode))
+#endif
+#if MINT_NATIVE_FDS
+#define Fopen(fn,mode) \
+    ((long)trap_1_wlw(GEMDOS_FOPEN32,(long)(fn),(short)(mode)))
+#else
 #define	       Fopen(fn,mode)					       \
        (long)trap_1_wlw((short)(0x3D),(long)(fn),(short)(mode))
+#endif
+#if MINT_NATIVE_FDS
+#define Fclose(handle) \
+    ((long)trap_1_wl(GEMDOS_FCLOSE32,(gemdos_fd_t)(handle)))
+#else
 #define	       Fclose(handle)					       \
        (long)trap_1_ww((short)(0x3E),(short)(handle))
+#endif
+#if MINT_NATIVE_FDS
+#define Fread(handle,cnt,buf) \
+    ((long)trap_1_wlll(GEMDOS_FREAD32,(gemdos_fd_t)(handle),(long)(cnt),(long)(buf)))
+#else
 #define	       Fread(handle,cnt,buf)				       \
        (long)trap_1_wwll((short)(0x3F),(short)(handle),	       \
 			 (long)(cnt),(long)(buf))
+#endif
+#if MINT_NATIVE_FDS
+#define Fwrite(handle,cnt,buf) \
+    ((long)trap_1_wlll(GEMDOS_FWRITE32,(gemdos_fd_t)(handle),(long)(cnt),(long)(buf)))
+#else
 #define	       Fwrite(handle,cnt,buf)				       \
        (long)trap_1_wwll((short)(0x40),(short)(handle),	       \
 			 (long)(cnt),(long)(buf))
+#endif
 #define	       Fdelete(fn)					       \
        (long)trap_1_wl((short)(0x41),(long)(fn))
+#if MINT_NATIVE_FDS
+#define Fseek(where,handle,how) \
+    ((long)trap_1_wllw(GEMDOS_FSEEK32,(long)(where),(gemdos_fd_t)(handle),(short)(how)))
+#else
 #define	       Fseek(where,handle,how)				       \
        (long)trap_1_wlww((short)(0x42),(long)(where),	       \
 			 (short)(handle),(short)(how))
+#endif
 #define	       Fattrib(fn,rwflag,attr)				       \
        (short)trap_1_wlww((short)(0x43),(long)(fn),	       \
 			  (short)(rwflag),(short)(attr))
+#if MINT_NATIVE_FDS
+#define Fdup(handle) \
+    ((long)trap_1_wl(GEMDOS_FDUP32,(gemdos_fd_t)(handle)))
+#else
 #define	       Fdup(handle)					       \
        (long)trap_1_ww((short)(0x45),(short)(handle))
+#endif
+#if MINT_NATIVE_FDS
+#define Fforce(destination,source) \
+    ((long)trap_1_wll(GEMDOS_FFORCE32,(gemdos_fd_t)(destination),(gemdos_fd_t)(source)))
+#else
 #define	       Fforce(Hstd,Hnew)				       \
        (long)trap_1_www((short)(0x46),(short)(Hstd),(short)(Hnew))
+#endif
 #define	       Dgetpath(buf,d)					       \
        (long)trap_1_wlw((short)(0x47),(long)(buf),(short)(d))
 #define	       Malloc(size)					       \
@@ -203,9 +245,14 @@ long Fsnext(void);
 #define	       Frename(zero,old,new)				       \
        (short)trap_1_wwll((short)(0x56),(short)(zero),	       \
 			  (long)(old),(long)(new))
+#if MINT_NATIVE_FDS
+#define Fdatime(timeptr,handle,rwflag) \
+    ((long)trap_1_wllw(GEMDOS_FDATIME32,(long)(timeptr),(gemdos_fd_t)(handle),(short)(rwflag)))
+#else
 #define	       Fdatime(timeptr,handle,rwflag)			       \
        (long)trap_1_wlww((short)(0x57),(long)(timeptr),	       \
 			 (short)(handle),(short)(rwflag))
+#endif
 #define	       Flock(handle,mode,start,length)			       \
        (long)trap_1_wwwll((short)(0x5C),(short)(handle),       \
 			  (short)(mode),(long)(start),(long)(length))

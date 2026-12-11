@@ -11,7 +11,7 @@
 #include "lib.h"
 
 
-long filelength(int handle)
+long filelength(__ptos_fd_t handle)
 {
 	long ret;
 	long pos;

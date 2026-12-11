@@ -77,7 +77,7 @@ struct stat
 #define S_ISGID  0002000
 #define S_ISVTX  0001000
 
-int fstat(int handle, struct stat *buff);
+int fstat(__ptos_fd_t handle, struct stat *buff);
 int stat(const char *path, struct stat *buff);
 
 __END_DECLS
