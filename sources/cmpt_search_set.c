@@ -58,7 +58,7 @@ static long run(cmpt_search_set *set, _DTA *dta, const char *path, short attr,
             unsigned int candidate = pos;
             while (pos) {
                 index = set->order[--pos];
-                if (set->slots[index].busy) continue;
+                if (set->slots[index].saved.busy) continue;
                 if (candidate == set->used) candidate = pos;
                 if (!set->slots[index].dta) {
                     candidate = pos;
@@ -73,7 +73,7 @@ static long run(cmpt_search_set *set, _DTA *dta, const char *path, short attr,
         }
     }
     index = set->order[pos];
-    if (set->slots[index].busy) {
+    if (set->slots[index].saved.busy) {
         __atomic_clear(&set->lock, __ATOMIC_RELEASE);
         return -EACCES;
     }
@@ -87,7 +87,7 @@ static long run(cmpt_search_set *set, _DTA *dta, const char *path, short attr,
         cursor.attributes = set->slots[index].saved.attributes;
         memcpy(cursor.pattern, set->slots[index].saved.pattern, sizeof(cursor.pattern));
     }
-    set->slots[index].busy = 1;
+    set->slots[index].saved.busy = 1;
     if (first) {
         ref.scope = (uintptr_t)&last_generation;
         ref.slot = index;
@@ -109,11 +109,11 @@ static long run(cmpt_search_set *set, _DTA *dta, const char *path, short attr,
     while (__atomic_test_and_set(&set->lock, __ATOMIC_ACQUIRE)) {}
     if (!cursor.active) set->slots[index].dta = NULL;
     else if (first) {
-        set->slots[index].saved.fd = (short)cursor.handle;
+        set->slots[index].saved.fd = cursor.handle;
         set->slots[index].saved.attributes = cursor.attributes;
         memcpy(set->slots[index].saved.pattern, cursor.pattern, sizeof(cursor.pattern));
     }
-    set->slots[index].busy = 0;
+    set->slots[index].saved.busy = 0;
     __atomic_clear(&set->lock, __ATOMIC_RELEASE);
     return result;
 }

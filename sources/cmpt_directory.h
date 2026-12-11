@@ -6,12 +6,12 @@
 #include <errno.h>
 
 /* A malformed LONG must never narrow to an unrelated fd or BIOS device. */
-static inline short __cmpt_directory_fd(long handle)
+static inline gemdos_fd_t __cmpt_directory_fd(long handle)
 {
-    return (unsigned long)handle <= INT16_MAX ? (short)handle : -EBADF;
+    return (unsigned long)handle <= INT32_MAX ? (gemdos_fd_t)handle : -EBADF;
 }
 
-long __cmpt_read_entry(short fd, unsigned char *scratch,
+long __cmpt_read_entry(gemdos_fd_t fd, unsigned char *scratch,
                        short size, void *name, XATTR *attr, long *status);
 
 #endif

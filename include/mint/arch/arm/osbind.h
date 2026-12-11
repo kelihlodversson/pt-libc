@@ -533,4 +533,30 @@ static __inline__ void SuperToUser(long ptr)
 	: "r3", "r4", "ip", "lr", "cc", "memory");
 }
 
+static __inline__ long trap_1_wlll(short n, long a, long b, long c)
+{
+	register long r0 __asm__("r0") = n;
+	register long r1 __asm__("r1") = a;
+	register long r2 __asm__("r2") = b;
+	register long r3 __asm__("r3") = c;
+	__asm__ volatile ("svc #1"
+	: "+r"(r0)
+	: "r"(r1), "r"(r2), "r"(r3)
+	: "r4", "r5", "r6", "ip", "lr", "cc", "memory");
+	return r0;
+}
+
+static __inline__ long trap_1_wllw(short n, long a, long b, short c)
+{
+	register long r0 __asm__("r0") = n;
+	register long r1 __asm__("r1") = a;
+	register long r2 __asm__("r2") = b;
+	register long r3 __asm__("r3") = c;
+	__asm__ volatile ("svc #1"
+	: "+r"(r0)
+	: "r"(r1), "r"(r2), "r"(r3)
+	: "r4", "r5", "r6", "ip", "lr", "cc", "memory");
+	return r0;
+}
+
 #endif /* _MINT_ARCH_ARM_OSBIND_H */

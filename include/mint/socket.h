@@ -3,6 +3,7 @@
 
 #include <stdint.h>
 #include <sys/uio.h>
+#include <mint/native_fd.h>
 
 /* Raw GEMDOS Fsendmsg/Frecvmsg frame. The first six fields match FreeMiNT.
  * GEMDOS address lengths and iovec counts are LONGs, even on m68k -mshort. */
@@ -16,7 +17,7 @@ struct mint_msghdr {
 };
 
 /* pTOS socket extensions. Without MINT_MSG_RIGHTS the raw calls ignore
- * msg_accrights, as on FreeMiNT. With it, the data contains GEMDOS WORDs. */
+ * msg_accrights, as on FreeMiNT. With it, the data contains mint_socket_fd_t values. */
 #define MINT_MSG_RIGHTS 0x10000000L
 #define MINT_MSG_RESULT 0x20000000L  /* one additional output LONG follows the header */
 #define MINT_MSG_CMSG_CLOEXEC 0x40000000L

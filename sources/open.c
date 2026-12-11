@@ -92,7 +92,7 @@ static long __real_omode(long iomode)
  * it should be possible to call Fopen() on filenames like "PRN:", "CON:" and "AUX", but
  * it isn't neccessary since these file descriptors are always open (as -3, -1 and -2, respectively)
  */
-static int _open_v(const char *_filename, int iomode, va_list argp)
+static __ptos_fd_t _open_v(const char *_filename, int iomode, va_list argp)
 {
 	long rv;
 	long realmode;						/* which bits get passed to the OS? */
@@ -131,7 +131,7 @@ static int _open_v(const char *_filename, int iomode, va_list argp)
 		}
 		rv = Fopen(filename, FO_DIRECTORY |
 				((iomode & (__O_CLOEXEC | __O_NOINHERIT)) ? FO_NOINHERIT : 0));
-		if (rv >= 0) return (int)rv;
+		if (rv >= 0) return (__ptos_fd_t)rv;
 		__set_errno(-rv);
 		return -1;
 	}
@@ -181,7 +181,7 @@ static int _open_v(const char *_filename, int iomode, va_list argp)
 			/* Give up if the mode flags conflict */
 			if ((iomode & O_ACCMODE) == O_RDONLY)
 			{
-				(void) Fclose((int) rv);
+				(void) Fclose((__ptos_fd_t)rv);
 				__set_errno(EACCES);
 				return -1;
 			}
@@ -189,16 +189,16 @@ static int _open_v(const char *_filename, int iomode, va_list argp)
 			   truncate it, then reopen with the correct modes.
 			 */
 			fcbuf = 0L;
-			if (Fcntl((int) rv, (long) &fcbuf, FTRUNCATE) < 0)
+			if (Fcntl((__ptos_fd_t)rv, (long) &fcbuf, FTRUNCATE) < 0)
 			{
-				(void) Fclose((int) rv);
+				(void) Fclose((__ptos_fd_t)rv);
 				rv = Fcreate(filename, 0x00);
 				if (rv < 0)
 				{
 					__set_errno(-rv);
 					return -1;
 				}
-				(void) Fclose((int) rv);
+				(void) Fclose((__ptos_fd_t)rv);
 				rv = Fopen(filename, realmode);
 			}
 		}
@@ -236,22 +236,22 @@ static int _open_v(const char *_filename, int iomode, va_list argp)
 	if (iomode & __O_CLOEXEC)
 	{
 		/* set the close-on-exec flag */
-		fcbuf = Fcntl((int) rv, 0, F_GETFD);
+		fcbuf = Fcntl((__ptos_fd_t)rv, 0, F_GETFD);
 		if ((fcbuf >= 0) && !(fcbuf & FD_CLOEXEC))
-			(void) Fcntl((int) rv, fcbuf | FD_CLOEXEC, F_SETFD);
+			(void) Fcntl((__ptos_fd_t)rv, fcbuf | FD_CLOEXEC, F_SETFD);
 	}
 
 	if (iomode & O_APPEND)
-		(void) Fseek(0L, (int) rv, SEEK_END);
+		(void) Fseek(0L, (__ptos_fd_t)rv, SEEK_END);
 
-	return (int) rv;
+	return (__ptos_fd_t)rv;
 }
 
 
-int open(const char *filename, int access, ...)
+__ptos_fd_t open(const char *filename, int access, ...)
 {
     va_list args;
-    int retval;
+    __ptos_fd_t retval;
 
     va_start(args, access);
     retval = _open_v(filename, access, args);

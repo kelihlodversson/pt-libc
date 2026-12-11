@@ -1,7 +1,7 @@
 #include <mint/mintbind.h>
 #include <unistd.h>
 
-int isatty (int handle) {
+int isatty (__ptos_fd_t handle) {
 	long r, pos;
 
 	pos = Fseek(0, handle, SEEK_CUR);

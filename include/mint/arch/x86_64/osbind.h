@@ -518,4 +518,30 @@ static __inline__ void SuperToUser(long ptr)
 	: "rdx", "r10", "r8", "r9", "rcx", "r11", "cc", "memory");
 }
 
+static __inline__ long trap_1_wlll(short n, long a, long b, long c)
+{
+	register unsigned long long rax __asm__("rax") = ((unsigned long long)0x0001 << 32) | (n & 0xFFFF);
+	register long rdi __asm__("rdi") = a;
+	register long rsi __asm__("rsi") = b;
+	register long rdx __asm__("rdx") = c;
+	__asm__ volatile ("syscall"
+	: "+a"(rax)
+	: "D"(rdi), "S"(rsi), "d"(rdx)
+	: "r10", "r8", "r9", "rcx", "r11", "cc", "memory");
+	return (long)rax;
+}
+
+static __inline__ long trap_1_wllw(short n, long a, long b, short c)
+{
+	register unsigned long long rax __asm__("rax") = ((unsigned long long)0x0001 << 32) | (n & 0xFFFF);
+	register long rdi __asm__("rdi") = a;
+	register long rsi __asm__("rsi") = b;
+	register long rdx __asm__("rdx") = c;
+	__asm__ volatile ("syscall"
+	: "+a"(rax)
+	: "D"(rdi), "S"(rsi), "d"(rdx)
+	: "r10", "r8", "r9", "rcx", "r11", "cc", "memory");
+	return (long)rax;
+}
+
 #endif /* _MINT_ARCH_X86_64_OSBIND_H */

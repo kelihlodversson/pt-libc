@@ -8,6 +8,7 @@
 #ifndef _STDIO_H_
 #define _STDIO_H_
 
+#include <sys/types.h>
 #include <stdlib.h>
 #include <stdarg.h>
 #include <mint/osbind.h>
@@ -130,7 +131,7 @@ extern FILE *stderr;
 
 FILE *fopen(const char *path, const char *mode);
 FILE *freopen(const char *path, const char *mode, FILE *stream);
-FILE *fdopen(int fd, const char *mode);
+FILE *fdopen(__ptos_fd_t fd, const char *mode);
 int fclose(FILE *fp);
 int fcloseall(void);
 size_t fread(void *ptr, size_t size, size_t nmemb, FILE *stream);
@@ -176,10 +177,10 @@ int fflush(FILE *stream);
 int feof(FILE *stream);
 int ferror(FILE *stream);
 void clearerr(FILE *stream);
-int fileno(FILE *stream);
+__ptos_fd_t fileno(FILE *stream);
 
-int open(const char *filename, int access, ...);
-int close(int fd);
+__ptos_fd_t open(const char *filename, int access, ...);
+int close(__ptos_fd_t fd);
 int unlink(const char *filename);
 
 int remove(const char *filename);

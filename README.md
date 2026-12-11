@@ -70,6 +70,20 @@ For example, link an x32 application with the same staged SDK used above:
 
 The m68k shared libraries use 32-bit int. The default C ABI uses `libc.so` with `libcmpt.so`. Register-argument clients use `libcf.so` with `libcmptf.so` and the matching fastcall startup object. Build that pair with `make CROSSPREFIX="$cross" libcf.so` and link with `-lcf`. Both variants fit on the same guest volume. Compile m68k shared-library callers with `-msoft-float` to match their floating-point return convention. Both DSOs support CPUs without a coprocessor.
 
+## Native file descriptors
+
+pTOS GEMDOS bindings use signed 32-bit descriptor arguments and results.
+Use `gemdos_fd_t` from `<mint/native_fd.h>` for raw descriptor arrays.
+`Fpipe` and `Fsocketpair` fill two entries. Raw `SCM_RIGHTS` arrays also
+use `gemdos_fd_t`. The usual POSIX wrappers retain 32-bit descriptors in
+the short-int and fastcall multilibs. Rebuild pTOS applications with this
+SDK and a kernel that implements the 32-bit GEMDOS entries.
+
+Code implementing a TOS or FreeMiNT guest can define
+`PTLIBC_LEGACY_GEMDOS_FDS` before including the raw trap bindings.
+`Dreadents` and `Fpoll_time64` use the native layouts at their original
+pTOS opcodes.
+
 ## Userspace GEMDOS compatibility
 
 The native pTOS SDK builds `libcmpt.so` for m68k (68020+, stack arguments and 32-bit int), ARM (A32 hard-float) and x32. To build just the shared object, select the preset above and run `make CROSSPREFIX="$cross" libcmpt.so`. The output is `build/cmpt/<compiler-target>/libcmpt.so`. The normal `install-libs` target stages it alongside `libc.a`. For a guest installation, place `LIBCMPT.SO` alongside `LD.SO` under `/GEMSYS/LIB/M68K`, `/GEMSYS/LIB/ARM` or `/GEMSYS/LIB/X32`, respectively.

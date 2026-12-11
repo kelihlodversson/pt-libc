@@ -4,7 +4,7 @@
 #include "lib.h"
 
 
-int close(int fd)
+int close(__ptos_fd_t fd)
 {
     long ret;
 

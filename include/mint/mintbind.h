@@ -16,7 +16,7 @@
 __BEGIN_DECLS
 
 #define Dreadents(fd,buf,size,flags) \
-    ((long)trap_1_wwlll(GEMDOS_DREADENTS,(short)(fd),(long)(buf),(long)(size),(long)(flags)))
+    ((long)trap_1_wllll(GEMDOS_DREADENTS,(gemdos_fd_t)(fd),(long)(buf),(long)(size),(long)(flags)))
 
 #define Pinfo(op,buf,size) \
     ((long)trap_1_wwll(GEMDOS_PINFO,(short)(op),(long)(buf),(long)(size)))
@@ -95,16 +95,31 @@ typedef struct xattr
 		trap_1_wl(0x17, (long)(sl))
 #define	Syield()						\
 		(int)trap_1_w(0xff)
+#if MINT_NATIVE_FDS
+#define Fpipe(ptr) \
+    ((long)trap_1_wl(GEMDOS_FPIPE32,(long)(ptr)))
+#else
 #define Fpipe(ptr)						\
 		(int)trap_1_wl(0x100, (long)(ptr))
+#endif
 #define Ffchown(f, uid, gid)					\
 		trap_1_wwww(0x101, (short)(f), (short)(uid), (short)(gid))
 #define Ffchmod(f, mode)					\
 		trap_1_www(0x102, (short)(f), (short)(mode))
+#if MINT_NATIVE_FDS
+#define Fsync(fd) \
+    ((long)trap_1_wl(GEMDOS_FSYNC32,(gemdos_fd_t)(fd)))
+#else
 #define Fsync(f)						\
 		trap_1_ww(0x103, (short)(f))
+#endif
+#if MINT_NATIVE_FDS
+#define Fcntl(fd,arg,cmd) \
+    ((long)trap_1_wllw(GEMDOS_FCNTL32,(gemdos_fd_t)(fd),(long)(arg),(short)(cmd)))
+#else
 #define Fcntl(f, arg, cmd)					\
 		trap_1_wwlw(0x104, (short)(f), (long)(arg), (short)(cmd))
+#endif
 #define Finstat(f)						\
 		trap_1_ww(0x105, (short)(f))
 #define Foutstat(f)						\
@@ -332,6 +347,38 @@ long Fpoll(void *fds, unsigned long nfds, long timeout_ms);
 		trap_1_wllllll(0x15e,(long)(name),(long)(namelen),(long)(old),(long)(oldlenp),(long)(new),(long)(newlen))
 #define Pemulation(which, op, a1, a2, a3, a4, a5, a6, a7) \
 		trap_1_wwwlllllll(0x15f,(short)(which),(short)(op),(long)(a1),(long)(a2),(long)(a3),(long)(a4),(long)(a5),(long)(a6),(long)(a7))
+#if MINT_NATIVE_FDS
+#define Fsocket(domain, type, protocol) \
+		trap_1_wlll(GEMDOS_FSOCKET32,(long)(domain),(long)(type),(long)(protocol))
+#define Fsocketpair(domain, type, protocol, rsv) \
+		trap_1_wllll(GEMDOS_FSOCKETPAIR32,(long)(domain),(long)(type),(long)(protocol),(long)(rsv))
+#define Faccept(fh, name, namelen) \
+		trap_1_wlll(GEMDOS_FACCEPT32,(gemdos_fd_t)(fh),(long)(name),(long)(namelen))
+#define Fconnect(fh, name, namelen) \
+		trap_1_wlll(GEMDOS_FCONNECT32,(gemdos_fd_t)(fh),(long)(name),(long)(namelen))
+#define Fbind(fh, name, namelen) \
+		trap_1_wlll(GEMDOS_FBIND32,(gemdos_fd_t)(fh),(long)(name),(long)(namelen))
+#define Flisten(fh, backlog) \
+		trap_1_wll(GEMDOS_FLISTEN32,(gemdos_fd_t)(fh),(long)(backlog))
+#define Frecvmsg(fh, msg, flags) \
+		trap_1_wlll(GEMDOS_FRECVMSG32,(gemdos_fd_t)(fh),(long)(msg),(long)(flags))
+#define Fsendmsg(fh, msg, flags) \
+		trap_1_wlll(GEMDOS_FSENDMSG32,(gemdos_fd_t)(fh),(long)(msg),(long)(flags))
+#define Frecvfrom(fh, buf, len, flags, from, fromlen) \
+		trap_1_wllllll(GEMDOS_FRECVFROM32,(gemdos_fd_t)(fh),(long)(buf),(long)(len),(long)(flags),(long)(from),(long)(fromlen))
+#define Fsendto(fh, buf, len, flags, to, tolen) \
+		trap_1_wllllll(GEMDOS_FSENDTO32,(gemdos_fd_t)(fh),(long)(buf),(long)(len),(long)(flags),(long)(to),(long)(tolen))
+#define Fsetsockopt(fh, level, name, val, valsize) \
+		trap_1_wlllll(GEMDOS_FSETSOCKOPT32,(gemdos_fd_t)(fh),(long)(level),(long)(name),(long)(val),(long)(valsize))
+#define Fgetsockopt(fh, level, name, val, avalsize) \
+		trap_1_wlllll(GEMDOS_FGETSOCKOPT32,(gemdos_fd_t)(fh),(long)(level),(long)(name),(long)(val),(long)(avalsize))
+#define Fgetpeername(fh, addr, addrlen) \
+		trap_1_wlll(GEMDOS_FGETPEERNAME32,(gemdos_fd_t)(fh),(long)(addr),(long)(addrlen))
+#define Fgetsockname(fh, addr, addrlen) \
+		trap_1_wlll(GEMDOS_FGETSOCKNAME32,(gemdos_fd_t)(fh),(long)(addr),(long)(addrlen))
+#define Fshutdown(fh, how) \
+		trap_1_wll(GEMDOS_FSHUTDOWN32,(gemdos_fd_t)(fh),(long)(how))
+#else
 #define Fsocket(domain, type, protocol) \
 		trap_1_wlll(0x160,(long)(domain),(long)(type),(long)(protocol))
 #define Fsocketpair(domain, type, protocol, rsv) \
@@ -362,6 +409,7 @@ long Fpoll(void *fds, unsigned long nfds, long timeout_ms);
 		trap_1_wwll(0x16d,(short)(fh),(long)(addr),(long)(addrlen))
 #define Fshutdown(fh, how) \
 		trap_1_wwl(0x16e,(short)(fh),(long)(how))
+#endif
 /* 0x16f */
 #define Pshmget(key, size, shmflg) \
 		trap_1_wlll(0x170,(long)(key),(long)(size),(long)(shmflg))

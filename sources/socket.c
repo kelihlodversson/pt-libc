@@ -25,14 +25,14 @@ static long socket_result(long result)
     return -1;
 }
 
-int socket(int domain, int type, int protocol)
+__ptos_fd_t socket(int domain, int type, int protocol)
 {
     return socket_result(Fsocket(domain, type, protocol));
 }
 
-int socketpair(int domain, int type, int protocol, int pair[2])
+int socketpair(int domain, int type, int protocol, __ptos_fd_t pair[2])
 {
-    int16_t native_pair[2];
+    mint_socket_fd_t native_pair[2];
     long result;
 
     if (!pair)
@@ -45,53 +45,53 @@ int socketpair(int domain, int type, int protocol, int pair[2])
     return socket_result(result);
 }
 
-int bind(int fd, const struct sockaddr *name, socklen_t len)
+int bind(__ptos_fd_t fd, const struct sockaddr *name, socklen_t len)
 {
     return socket_result(Fbind(fd, name, len));
 }
 
-int connect(int fd, const struct sockaddr *name, socklen_t len)
+int connect(__ptos_fd_t fd, const struct sockaddr *name, socklen_t len)
 {
     return socket_result(Fconnect(fd, name, len));
 }
 
-int listen(int fd, int backlog)
+int listen(__ptos_fd_t fd, int backlog)
 {
     return socket_result(Flisten(fd, backlog));
 }
 
-int accept(int fd, struct sockaddr *name, socklen_t *len)
+__ptos_fd_t accept(__ptos_fd_t fd, struct sockaddr *name, socklen_t *len)
 {
     return socket_result(Faccept(fd, name, len));
 }
 
-int getsockname(int fd, struct sockaddr *name, socklen_t *len)
+int getsockname(__ptos_fd_t fd, struct sockaddr *name, socklen_t *len)
 {
     return socket_result(Fgetsockname(fd, name, len));
 }
 
-int getpeername(int fd, struct sockaddr *name, socklen_t *len)
+int getpeername(__ptos_fd_t fd, struct sockaddr *name, socklen_t *len)
 {
     return socket_result(Fgetpeername(fd, name, len));
 }
 
-int shutdown(int fd, int how)
+int shutdown(__ptos_fd_t fd, int how)
 {
     return socket_result(Fshutdown(fd, how));
 }
 
-int getsockopt(int fd, int level, int name, void *val, socklen_t *len)
+int getsockopt(__ptos_fd_t fd, int level, int name, void *val, socklen_t *len)
 {
     /* SOL_SOCKET is unsigned even when built with 16-bit int. */
     return socket_result(Fgetsockopt(fd, (uint16_t)level, name, val, len));
 }
 
-int setsockopt(int fd, int level, int name, const void *val, socklen_t len)
+int setsockopt(__ptos_fd_t fd, int level, int name, const void *val, socklen_t len)
 {
     return socket_result(Fsetsockopt(fd, (uint16_t)level, name, val, len));
 }
 
-ssize_t sendto(int fd, const void *buf, size_t len, long flags,
+ssize_t sendto(__ptos_fd_t fd, const void *buf, size_t len, long flags,
                const struct sockaddr *name, socklen_t namelen)
 {
     if (len > INT32_MAX)
@@ -99,7 +99,7 @@ ssize_t sendto(int fd, const void *buf, size_t len, long flags,
     return socket_result(Fsendto(fd, buf, len, flags, name, namelen));
 }
 
-ssize_t recvfrom(int fd, void *buf, size_t len, long flags,
+ssize_t recvfrom(__ptos_fd_t fd, void *buf, size_t len, long flags,
                  struct sockaddr *name, socklen_t *namelen)
 {
     if (len > INT32_MAX)
@@ -107,12 +107,12 @@ ssize_t recvfrom(int fd, void *buf, size_t len, long flags,
     return socket_result(Frecvfrom(fd, buf, len, flags, name, namelen));
 }
 
-ssize_t send(int fd, const void *buf, size_t len, long flags)
+ssize_t send(__ptos_fd_t fd, const void *buf, size_t len, long flags)
 {
     return sendto(fd, buf, len, flags, NULL, 0);
 }
 
-ssize_t recv(int fd, void *buf, size_t len, long flags)
+ssize_t recv(__ptos_fd_t fd, void *buf, size_t len, long flags)
 {
     return recvfrom(fd, buf, len, flags, NULL, NULL);
 }
@@ -138,7 +138,7 @@ struct cmsghdr *__ptos_cmsg_nxthdr(const struct msghdr *msg, const struct cmsghd
     return (struct cmsghdr *)(here + aligned);
 }
 
-static long pack_rights(const struct msghdr *msg, int16_t *rights, size_t *count)
+static long pack_rights(const struct msghdr *msg, mint_socket_fd_t *rights, size_t *count)
 {
     const unsigned char *data = msg->msg_control;
     size_t remaining = msg->msg_controllen;
@@ -147,7 +147,7 @@ static long pack_rights(const struct msghdr *msg, int16_t *rights, size_t *count
     while (remaining) {
         struct cmsghdr item;
         size_t bytes, i;
-        int fd;
+        __ptos_fd_t fd;
 
         if (remaining < CMSG_LEN(0))
             return -EINVAL;
@@ -164,7 +164,7 @@ static long pack_rights(const struct msghdr *msg, int16_t *rights, size_t *count
             return -EMSGSIZE;
         for (i = 0; i < bytes; i += sizeof(fd)) {
             memcpy(&fd, data + CMSG_LEN(0) + i, sizeof(fd));
-            if (fd < 0 || fd > INT16_MAX)
+            if (fd < 0 || (!MINT_NATIVE_FDS && (uint32_t)fd > INT16_MAX))
                 return -EBADF;
             rights[(*count)++] = fd;
         }
@@ -177,7 +177,7 @@ static long pack_rights(const struct msghdr *msg, int16_t *rights, size_t *count
     return 0;
 }
 
-static struct mint_msghdr native_message(const struct msghdr *msg, int16_t *rights, size_t count)
+static struct mint_msghdr native_message(const struct msghdr *msg, mint_socket_fd_t *rights, size_t count)
 {
     struct mint_msghdr native;
 
@@ -190,10 +190,10 @@ static struct mint_msghdr native_message(const struct msghdr *msg, int16_t *righ
     return native;
 }
 
-ssize_t sendmsg(int fd, const struct msghdr *msg, long flags)
+ssize_t sendmsg(__ptos_fd_t fd, const struct msghdr *msg, long flags)
 {
     struct mint_msghdr native;
-    int16_t rights[RIGHTS_MAX];
+    mint_socket_fd_t rights[RIGHTS_MAX];
     size_t count;
     long result;
 
@@ -206,17 +206,17 @@ ssize_t sendmsg(int fd, const struct msghdr *msg, long flags)
     return socket_result(Fsendmsg(fd, &native, flags | (count ? MINT_MSG_RIGHTS : 0)));
 }
 
-ssize_t recvmsg(int fd, struct msghdr *msg, long flags)
+ssize_t recvmsg(__ptos_fd_t fd, struct msghdr *msg, long flags)
 {
     socket_message native;
-    int16_t rights[RIGHTS_MAX];
+    mint_socket_fd_t rights[RIGHTS_MAX];
     size_t count = 0, i;
     long result;
 
     if (!msg || (msg->msg_controllen && !msg->msg_control))
         return socket_result(-EFAULT);
-    if (msg->msg_controllen >= CMSG_LEN(sizeof(int))) {
-        count = (msg->msg_controllen - CMSG_LEN(0)) / sizeof(int);
+    if (msg->msg_controllen >= CMSG_LEN(sizeof(__ptos_fd_t))) {
+        count = (msg->msg_controllen - CMSG_LEN(0)) / sizeof(__ptos_fd_t);
         if (count > RIGHTS_MAX)
             count = RIGHTS_MAX;
     }
@@ -230,14 +230,14 @@ ssize_t recvmsg(int fd, struct msghdr *msg, long flags)
     count = native.mint.msg_accrightslen / sizeof(*rights);
     if (count) {
         unsigned char *out = msg->msg_control;
-        struct cmsghdr item = { CMSG_LEN(count * sizeof(int)), SOL_SOCKET, SCM_RIGHTS };
-        size_t padded = CMSG_SPACE(count * sizeof(int));
+        struct cmsghdr item = { CMSG_LEN(count * sizeof(__ptos_fd_t)), SOL_SOCKET, SCM_RIGHTS };
+        size_t padded = CMSG_SPACE(count * sizeof(__ptos_fd_t));
 
         msg->msg_controllen = padded <= msg->msg_controllen ? padded : item.cmsg_len;
         memset(out, 0, msg->msg_controllen);
         memcpy(out, &item, sizeof(item));
         for (i = 0; i < count; i++) {
-            int value = rights[i];
+            __ptos_fd_t value = rights[i];
 
             memcpy(out + CMSG_LEN(0) + i * sizeof(value), &value, sizeof(value));
         }

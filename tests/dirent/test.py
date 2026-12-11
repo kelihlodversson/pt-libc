@@ -11,7 +11,8 @@ with tempfile.TemporaryDirectory() as tmp:
     (work / "mint").mkdir()
     (work / "bits").mkdir()
     (work / "bits/dirent.h").symlink_to(root / "include/bits/dirent.h")
-    for header in ("dreadents.h", "fopen.h", "basepage.h", "dossearch.h", "cmpt.h", "poll.h", "pinfo.h", "runtime_context.h"):
+    for header in ("dreadents.h", "fopen.h", "basepage.h", "dossearch.h", "cmpt.h",
+                   "native_fd.h", "poll.h", "pinfo.h", "runtime_context.h"):
         (work / "mint" / header).symlink_to(root / "include/mint" / header)
     (work / "mint/ostruct.h").write_text("""
 #pragma once
@@ -42,6 +43,7 @@ int closedir(DIR *);
 #pragma once
 #include <mint/ostruct.h>
 #include <mint/dreadents.h>
+#include <mint/native_fd.h>
 typedef struct xattr { int st_attr, st_mode, st_dev, st_rdev, st_uid, st_gid, st_nlink;
     long st_ino, st_size, st_blksize, st_blocks;
     struct { union { struct { unsigned short time, date; } d; } u; } st_mtim, st_atim, st_ctim;
@@ -50,8 +52,8 @@ long Fsfirst(const char *, short); long Fsnext(void);
 _DTA *Fgetdta(void); void Fsetdta(void *);
 long Pinfo(short, void *, long); int Dgetdrv(void);
 long Dgetpath(char *, short); long Pgetpid(void);
-long Dreadents(short, void *, unsigned long, unsigned long);
-long Fopen(const char *, short); long Fclose(short); long Fseek(long, short, short);
+long Dreadents(gemdos_fd_t, void *, unsigned long, unsigned long);
+long Fopen(const char *, short); long Fclose(gemdos_fd_t); long Fseek(long, gemdos_fd_t, short);
 long Dopendir(const char *, short); long Dreaddir(short, long, void *);
 long Drewinddir(long); long Dclosedir(long);
 long Dxreaddir(short, long, char *, XATTR *, long *);

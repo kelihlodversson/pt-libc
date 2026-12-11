@@ -2,7 +2,7 @@
 #include <errno.h>
 #include "lib.h"
 
-int (fileno)(FILE *stream)
+__ptos_fd_t (fileno)(FILE *stream)
 {
     if (stream != NULL)
         return FILE_GET_HANDLE(stream);

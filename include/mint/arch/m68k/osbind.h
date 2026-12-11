@@ -972,4 +972,53 @@ __extension__								\
 	);								\
 })
 
+#define trap_1_wlll(n, a, b, c)						\
+__extension__								\
+({									\
+	register long retvalue __asm__("d0");				\
+	long _a = (long)(a);						\
+	long _b = (long)(b);						\
+	long _c = (long)(c);						\
+	\
+	__asm__ volatile						\
+	(								\
+		"movl	%4,%%sp@-\n\t"					\
+		"movl	%3,%%sp@-\n\t"					\
+		"movl	%2,%%sp@-\n\t"					\
+		"movw	%1,%%sp@-\n\t"					\
+		"trap	#1\n\t"						\
+		"lea	%%sp@(14),%%sp"					\
+	: "=r"(retvalue)			/* outputs */		\
+	: "g"(n), "r"(_a), "r"(_b), "r"(_c)	/* inputs  */		\
+	: __CLOBBER_RETURN("d0") "d1", "d2", "a0", "a1", "a2", "cc"    /* clobbered regs */	\
+	  AND_MEMORY							\
+	);								\
+									\
+	retvalue;							\
+})
+
+#define trap_1_wllw(n, a, b, c)						\
+__extension__								\
+({									\
+	register long retvalue __asm__("d0");				\
+	long _a = (long)(a);						\
+	long  _b = (long) (b);						\
+	short  _c = (short) (c);					\
+	\
+	__asm__ volatile						\
+	(								\
+		"movw	%4,%%sp@-\n\t"					\
+		"movl	%3,%%sp@-\n\t"					\
+		"movl	%2,%%sp@-\n\t"					\
+		"movw	%1,%%sp@-\n\t"					\
+		"trap	#1\n\t"						\
+		"lea	%%sp@(12),%%sp"					\
+	: "=r"(retvalue)			/* outputs */		\
+	: "g"(n), "r"(_a), "r"(_b), "r"(_c)     /* inputs  */		\
+	: __CLOBBER_RETURN("d0") "d1", "d2", "a0", "a1", "a2", "cc"    /* clobbered regs */	\
+	  AND_MEMORY							\
+	);								\
+	retvalue;							\
+})
+
 #endif /* _MINT_ARCH_M68K_OSBIND_H */
