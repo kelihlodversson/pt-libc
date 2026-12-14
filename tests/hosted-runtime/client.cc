@@ -20,8 +20,15 @@ static pthread_cond_t gate = PTHREAD_COND_INITIALIZER;
 static int arrivals, permits, completed, destroyed;
 static int order_failed;
 
-alignas(64) static thread_local int initialized = 73;
+#ifndef PTLIBC_TEST_TLS_ALIGNMENT
+#define PTLIBC_TEST_TLS_ALIGNMENT 64
+#endif
+alignas(PTLIBC_TEST_TLS_ALIGNMENT) static thread_local int initialized = 73;
 static thread_local int zeroed;
+#if PTLIBC_TEST_TLS_ALIGNMENT == 4
+/* Keep the small TLS block's rounded extent off the 16-byte TCB boundary. */
+[[gnu::used]] static thread_local int tls_padding_first, tls_padding_second;
+#endif
 static int constructor_tls;
 
 __attribute__((constructor)) static void inspect_constructor_tls()
@@ -60,7 +67,8 @@ static void check(bool ok, const char *part)
 static void *worker(void *arg)
 {
     const intptr_t id = (intptr_t)arg;
-    check(initialized == 73 && zeroed == 0 && ((uintptr_t)&initialized & 63) == 0,
+    check(initialized == 73 && zeroed == 0
+          && ((uintptr_t)&initialized & (PTLIBC_TEST_TLS_ALIGNMENT - 1)) == 0,
           "fresh aligned thread TLS");
     initialized = id;
     errno = 100 + id;

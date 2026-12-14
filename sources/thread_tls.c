@@ -20,9 +20,10 @@ static uintptr_t align_up(uintptr_t value, size_t align)
 int __ptos_allocate_tls(pthread_t thread)
 {
     size_t alignment = tls_align < 16 ? 16 : tls_align;
+    size_t space = tls_memsz;
     size_t overhead;
     unsigned char *template;
-    uintptr_t tp, start;
+    uintptr_t tp;
     void *allocation;
 
 #if defined(__m68k__)
@@ -34,22 +35,28 @@ int __ptos_allocate_tls(pthread_t thread)
     if (alignment > (SIZE_MAX - bias - 16) / 2)
         return EOVERFLOW;
     overhead = alignment * 2 + bias + 16;
-    if (tls_memsz > SIZE_MAX - overhead)
+    if (space > SIZE_MAX - overhead)
         return EOVERFLOW;
-    allocation = calloc(1, tls_memsz + overhead);
+#if defined(__x86_64__)
+    /* Local-exec offsets are relative to the ELF TLS extent rounded to
+     * p_align. Align the TCB separately so its placement cannot change them. */
+    space = align_up(space + tls_skew, tls_align);
+    if (space > SIZE_MAX - overhead)
+        return EOVERFLOW;
+#endif
+    allocation = calloc(1, space + overhead);
     if (!allocation)
         return ENOMEM;
 
-    start = align_up((uintptr_t)allocation + 16, alignment);
 #if defined(__x86_64__)
-    template = (void *)(start + tls_skew);
-    tp = start + align_up(tls_memsz + tls_skew, alignment);
+    tp = align_up((uintptr_t)allocation + space, alignment);
+    template = (void *)(tp - space + tls_skew);
     *(uintptr_t *)tp = tp; /* x32 local-exec code can load the self pointer from FS:0. */
 #elif defined(__arm__)
-    tp = start;
+    tp = align_up((uintptr_t)allocation + 16, alignment);
     template = (void *)(tp + align_up(8, tls_align));
 #elif defined(__m68k__)
-    template = (void *)(start + tls_skew);
+    template = (void *)(align_up((uintptr_t)allocation + 16, alignment) + tls_skew);
     tp = (uintptr_t)template + bias; /* GNU m68k TLS local-exec bias. */
 #else
     free(allocation);
