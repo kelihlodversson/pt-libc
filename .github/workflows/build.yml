@@ -96,7 +96,7 @@ jobs:
         with:
           repository: kelihlodversson/pTOS
           # Matching hosted runtime opcodes and executable TLS support.
-          ref: 1b0e260254bc81105b3cb380bb29ac1594f0f436
+          ref: de7a89a19358e9019465c8b50a4a26dca611236a
           submodules: recursive
       - uses: actions/checkout@v4
         with:
