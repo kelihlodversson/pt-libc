@@ -38,7 +38,7 @@
 #endif
 #define __O_NOINHERIT   _REALO_NOINHERIT
 #undef _REALO_SHMODE
-#define _REALO_SHMODE(mode) (((mode) & (O_SHMODE)) >> 4)
+#define _REALO_SHMODE(mode) ((mode) & O_SHMODE)
 #ifndef __O_CLOEXEC
 #define __O_CLOEXEC     0x100000UL
 #endif
@@ -142,6 +142,20 @@ static __ptos_fd_t _open_v(const char *_filename, int iomode, va_list argp)
 	/* set the file access modes correctly */
 	realmode = __real_omode(iomode);
 
+	/* An ordinary open needs no metadata probe. On classic kernels stat()
+	 * may open and read the path, which consumes input on device nodes. */
+	if (!(iomode & (O_CREAT | O_TRUNC | O_NOFOLLOW)))
+	{
+		rv = Fopen(filename, realmode);
+		if (rv == -EACCES) {
+			long attributes = Fattrib(filename, 0, 0);
+
+			if (attributes >= 0 && (attributes & FA_DIR))
+				rv = -EISDIR;
+		}
+		goto opened;
+	}
+
 	rv = -ENOSYS;
     if (iomode & O_NOFOLLOW)
 		rv = lstat(filename, &sb) == 0 ? 0 : -errno;
@@ -227,6 +241,7 @@ static __ptos_fd_t _open_v(const char *_filename, int iomode, va_list argp)
 		}
 	}
 
+opened:
 	if (rv < 0)
 	{
 		__set_errno(-rv);

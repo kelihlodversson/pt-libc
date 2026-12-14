@@ -13,6 +13,7 @@
 #endif
 
 #include <stddef.h>
+#include <sys/types.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -40,6 +41,12 @@ int unsetenv(const char *name);
 int atexit(void (*func)(void));
 void exit(int status);
 void abort(void);
+
+__ptos_fd_t posix_openpt(int flags);
+int grantpt(__ptos_fd_t master);
+int unlockpt(__ptos_fd_t master);
+char *ptsname(__ptos_fd_t master);
+int ptsname_r(__ptos_fd_t master, char *buffer, size_t size);
 
 /* Terminate the program with STATUS without calling any of the
    functions registered with `atexit' or `on_exit'.  */

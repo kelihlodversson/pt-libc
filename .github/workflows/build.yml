@@ -16,6 +16,49 @@ jobs:
       - run: python3 tests/getcwd/test.py
       - run: HOSTCC='cc -fsanitize=address,undefined -fno-pie -no-pie' python3 tests/getcwd/test.py
 
+  pty:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tests/pty/test.py
+      - run: HOSTCC='cc -fsanitize=address,undefined -fno-pie -no-pie' python3 tests/pty/test.py
+
+  pty-native:
+    name: Unix98 PTY client on pTOS (ARM)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: kelihlodversson/pTOS
+          # Devfs and the PTY information and drain ioctls.
+          ref: 2cdfbf50a2199f405c60eee57123417afaebd74d
+          submodules: recursive
+      - uses: actions/checkout@v4
+        with:
+          path: candidate
+      - uses: ./.github/actions/setup-toolchain
+        with:
+          arch: arm
+      - uses: ./.github/actions/apt-install
+        with:
+          packages: dosfstools mtools qemu-system-arm
+      - name: Build pTOS with devfs
+        run: |
+          make virt-arm-aspace_defconfig
+          make -j2 virt-arm.elf obj/ldso/ld.so
+      - name: Boot the POSIX PTY client
+        working-directory: candidate
+        env:
+          CROSSPREFIX: arm-unknown-ptos-elf-
+          PTLIBC_BOOT_EXPECT: 'POSIX PTY client: PASS'
+          PTLIBC_BOOT_FAILURE: 'POSIX PTY failed:'
+        run: |
+          stage="$RUNNER_TEMP/pty-sdk"
+          make CROSSPREFIX="$CROSSPREFIX" ptos_arm_defconfig
+          make -j2 CROSSPREFIX="$CROSSPREFIX" PREFIX="$stage" install-include install-libs install-startup
+          sh tests/pty/check.sh "$CROSSPREFIX" "$stage" "$RUNNER_TEMP/pty.elf"
+          sh tests/libcmpt/boot.sh ARM "$GITHUB_WORKSPACE" "$RUNNER_TEMP/pty.elf" "$stage/lib/libcmpt.so"
+
   directory:
     runs-on: ubuntu-latest
     steps:

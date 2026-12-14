@@ -99,6 +99,22 @@ Code implementing a TOS or FreeMiNT guest can define
 `Dreadents` and `Fpoll_time64` use the native layouts at their original
 pTOS opcodes.
 
+## Pseudoterminals and terminal controls
+
+On pTOS with devfs, open a master with `posix_openpt(O_RDWR | O_NOCTTY)`,
+then call `grantpt()` and `unlockpt()`. `ptsname_r()` gives the slave's
+`V:/dev/pts/<number>` path for `open()`. Use `<fcntl.h>` for the open flags
+and `<stdlib.h>` for the allocation and naming functions. The master can
+also be opened with `O_NONBLOCK` or `O_CLOEXEC`.
+
+`isatty()` recognizes PTYs through terminal controls and retains the BIOS
+console probe used by classic TOS. `<termios.h>` provides attribute, raw
+mode, speed, flush and drain functions. `<sys/ioctl.h>` provides window
+size, PTY lock and queued-byte controls. `ttyname_r()` reports the path of
+a live PTY endpoint on kernels with the PTY information ioctl.
+Serial line signaling and controlling-terminal job control require kernel
+support. The PTY stores speed settings as terminal attributes.
+
 ## Userspace GEMDOS compatibility
 
 The native pTOS SDK builds `libcmpt.so` for m68k (68020+, stack arguments and 32-bit int), ARM (A32 hard-float) and x32. To build just the shared object, select the preset above and run `make CROSSPREFIX="$cross" libcmpt.so`. The output is `build/cmpt/<compiler-target>/libcmpt.so`. The normal `install-libs` target stages it alongside `libc.a`. For a guest installation, place `LIBCMPT.SO` alongside `LD.SO` under `/GEMSYS/LIB/M68K`, `/GEMSYS/LIB/ARM` or `/GEMSYS/LIB/X32`, respectively.
@@ -157,7 +173,7 @@ On native m68k, ARM and x32, legacy source can use `Fsfirst`/`Fsnext` through `<
 Run the hosted syscall and compatibility tests from the repository root.
 
 ```sh
-for suite in dirent exit fpoll_time64 getcookie getcwd pexecve; do
+for suite in dirent exit fpoll_time64 getcookie getcwd pexecve pty; do
     python3 "tests/$suite/test.py" || exit 1
 done
 ```
