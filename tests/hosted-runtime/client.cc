@@ -107,6 +107,22 @@ static void *timer(void *)
     return nullptr;
 }
 
+static void check_wait_arguments()
+{
+    alignas(4) uint32_t word = 1;
+    ptos_timespec64 invalid{0, 1000000000U, 0};
+    auto *unaligned = (char *)&word + 1;
+    void *before = nullptr, *after = nullptr;
+
+    check(Pwaitword(&word, 0, nullptr, CLOCK_MONOTONIC) == -EAGAIN,
+          "wait observes a mismatched value");
+    check(Pwaitword(&word, 1, &invalid, CLOCK_MONOTONIC) == -EINVAL &&
+          Pwakeword(unaligned, 1) == -EINVAL && Pwakeword(&word, 1) == 0,
+          "invalid wait leaves no registration");
+    check(Pgetthreadptr(&before) == 0 && before && Psetthreadptr(unaligned) == -EINVAL &&
+          Pgetthreadptr(&after) == 0 && before == after, "invalid TLS pointer leaves the binding intact");
+}
+
 static void exercise_filesystem()
 {
     const char *path = "NATIVE.DAT";
@@ -125,15 +141,28 @@ static void exercise_filesystem()
           "wide descriptor stat");
     check(Fseek(0, fd, 1) == 1 && Fclose(fd) == 0, "stat preserved offset");
     check(stat64(path, &info) == 0 && info.st_size == 3, "exact-path stat");
+    check(stat64("C:/BATCH", &info) == 0 && S_ISDIR(info.st_mode), "directory status");
+    check(stat64("C:/BATCH\\FILE1.TXT", &info) == 0 && S_ISREG(info.st_mode),
+          "drive alias with mixed separators");
+    check(stat64("NATIVE.DAT/file", &info) == -1 && errno == ENOTDIR, "non-directory component");
 #if defined(__arm__) || defined(__m68k__)
     check(stat64("Q:/sparse", &info) == 0 && info.st_size == (1LL << 32) + 123,
           "wide provider size");
+    struct stat narrow{};
+    check(stat("Q:/sparse", &narrow) == -1 && errno == EOVERFLOW, "narrow size overflow");
     check(stat64("Q:/link", &info) == 0 && S_ISREG(info.st_mode), "follow link");
     check(lstat64("Q:/link", &info) == 0 && S_ISLNK(info.st_mode), "no-follow link");
     char target[16]{};
     check(readlink("Q:/link", target, sizeof(target)) == 6 &&
           memcmp(target, "sparse", 6) == 0, "read link");
+    check(rename(path, "Q:/new") == -1 && errno == EXDEV, "cross-volume rename");
 #endif
+    fd = Fcreate(renamed, 0);
+    check(fd >= 0 && Fclose(fd) == 0, "create an occupied rename target");
+    check(rename(path, renamed) == -1 && errno == EACCES &&
+          stat64(renamed, &info) == 0 && info.st_size == 0 &&
+          stat64(path, &info) == 0 && info.st_size == 3, "FAT replacement preserves both files");
+    check(remove(renamed) == 0, "remove the occupied target");
     check(rename(path, renamed) == 0, "rename");
     DIR *dir = opendir(".");
     check(dir != nullptr, "directory open");
@@ -153,6 +182,7 @@ int main()
     timeval original{}, advanced{}, observed{};
 
     check(initialized == 73 && zeroed == 0 && constructor_tls == 73, "TLS before constructors");
+    check_wait_arguments();
     check(pthread_create(&first, nullptr, worker, (void *)1) == 0, "create first thread");
     check(pthread_create(&second, nullptr, worker, (void *)2) == 0, "create second thread");
     check(pthread_mutex_lock(&mutex) == 0, "lock main mutex");

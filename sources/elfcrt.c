@@ -123,7 +123,7 @@ void __CDECL __libc_start_main(const uint32_t *stack, ExitFn finalizer, LibcMain
             no_startup();
         __libc_rtld_fini = finalizer;
     }
-#if defined(__GCC_HAVE_INITFINI_ARRAY_SUPPORT) && !defined(PTLIBC_SHARED)
+#if !defined(PTLIBC_SHARED) && (defined(__GCC_HAVE_INITFINI_ARRAY_SUPPORT) || defined(__PTLIBC_NATIVE_THREADS))
     else
         __main();
 #endif
