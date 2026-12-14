@@ -2,6 +2,7 @@
 #define _TIME_H_
 
 #include <stddef.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <sys/types.h>
 
@@ -45,6 +46,23 @@ struct timeval
 	suseconds_t tv_usec;	/* microseconds */
 };
 
+#ifndef _STRUCT_TIMESPEC
+#define _STRUCT_TIMESPEC 1
+struct timespec
+{
+    time_t tv_sec;
+    long tv_nsec;
+};
+#endif
+
+#ifndef __clockid_t_defined
+#define __clockid_t_defined 1
+typedef int clockid_t;
+#endif
+#define CLOCK_REALTIME 0
+#define CLOCK_MONOTONIC 1
+#define TIMER_ABSTIME 1
+
 struct timezone
 {
 	int tz_minuteswest;		/* minutes west of GMT */
@@ -57,6 +75,10 @@ extern char* tzname[2];
 time_t time(time_t *tloc);
 void tzset(void);
 clock_t clock(void);
+int clock_gettime(clockid_t, struct timespec *);
+int clock_getres(clockid_t, struct timespec *);
+int nanosleep(const struct timespec *, struct timespec *);
+int clock_nanosleep(clockid_t, int, const struct timespec *, struct timespec *);
 time_t mktime(struct tm *tm);
 struct tm* gmtime(const time_t* timep);
 struct tm* localtime(const time_t* timep);

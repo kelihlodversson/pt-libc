@@ -13,6 +13,10 @@
 struct mem_chunk _mchunk_free_list = { VAL_FREE, &_mchunk_free_list, &_mchunk_free_list, 0 };
 
 
+#if defined(__ptos__)
+uint32_t __ptos_heap_lock __attribute__((aligned(4)));
+#endif
+
 void free(void *param)
 {
 	struct mem_chunk *head, *next, *prev;
@@ -28,8 +32,11 @@ void free(void *param)
 	/* move back to uncover the mem_chunk */
 	r = (struct mem_chunk *)(((char *) r) - ALLOC_EXTRA);
 
-	if (r->valid != VAL_ALLOC)
+	lock_heap();
+	if (r->valid != VAL_ALLOC) {
+		unlock_heap();
 		return;
+	}
 
 	r->valid = VAL_FREE;
 
@@ -68,4 +75,5 @@ void free(void *param)
 		r->next->prev = prev->prev;
 		Mfree(prev);
 	}
+	unlock_heap();
 }

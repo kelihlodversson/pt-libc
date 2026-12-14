@@ -10,6 +10,7 @@
 #include <mint/osbind.h>
 #include <mint/mintbind.h>
 #include "lib.h"
+#include "thread_internal.h"
 
 ExitFn *_at_exit = NULL;
 int _num_at_exit = 0;
@@ -31,6 +32,7 @@ void exit(int status)
 {
     long result;
     ExitFn *functions;
+    __ptos_run_tls_destructors();
     run_exit_handlers();
 #ifdef __ELF__
     if (__libc_rtld_fini) {

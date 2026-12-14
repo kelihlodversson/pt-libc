@@ -1,3 +1,4 @@
+#define _PTOS_LEGACY_ERRNO
 #include "lib.h"
 
 /* globals */

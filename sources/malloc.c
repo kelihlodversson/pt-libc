@@ -14,7 +14,12 @@ static size_t MINHUNK =	8192L;	/* default */
 static size_t MAXHUNK = 32 * 1024L; /* max. default */
 
 /* tune chunk size */
-void __mallocChunkSize(size_t siz) { MAXHUNK = MINHUNK = siz; }
+void __mallocChunkSize(size_t siz)
+{
+    lock_heap();
+    MAXHUNK = MINHUNK = siz;
+    unlock_heap();
+}
 
 
 void *malloc(size_t n)
@@ -27,6 +32,8 @@ void *malloc(size_t n)
 #endif
 	/* add a mem_chunk to required size and round up */
 	n = ALLOC_EXTRA + ((n + MALLOC_ALIGNMENT - 1) & ~(MALLOC_ALIGNMENT - 1));
+
+	lock_heap();
 
 	/* look for first block big enough in free list */
 	head = &_mchunk_free_list;
@@ -58,6 +65,7 @@ void *malloc(size_t n)
 #if MALLOC_DEBUG
 			nf_debugprintf("NULL\n");
 #endif
+			unlock_heap();
 			return NULL;
 		}
 
@@ -104,5 +112,6 @@ void *malloc(size_t n)
 #if MALLOC_DEBUG
 	nf_debugprintf("0x%08lx\n", (unsigned long)s);
 #endif
+	unlock_heap();
 	return (void *) s;
 }

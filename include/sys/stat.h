@@ -27,6 +27,8 @@
 # include <sys/types.h>
 #endif
 
+#include <stdint.h>
+
 __BEGIN_DECLS
 
 struct stat
@@ -44,12 +46,23 @@ struct stat
     long   st_ctime;
 };
 
+/* Wide native metadata without changing the historical struct stat ABI. */
+struct stat64
+{
+    uint64_t st_dev, st_ino, st_rdev;
+    uint32_t st_mode, st_nlink, st_uid, st_gid;
+    int64_t st_size, st_blocks, st_atime, st_mtime, st_ctime;
+    uint32_t st_blksize, st_atime_nsec, st_mtime_nsec, st_ctime_nsec;
+};
+
 #define S_IFMT   0170000
 #define S_IFREG  0100000
 #define S_IFDIR  0040000
 #define S_IFCHR  0020000
 #define S_IFIFO  0010000
-#define S_IFLNK  0120000 /* GEMDOS has no real symlinks; never actually set */
+#define S_IFLNK  0120000
+#define S_IFBLK  0060000
+#define S_IFSOCK 0140000
 #define __S_IFMEM 0140000 /* MiNT shared-memory or process-data object */
 
 #define S_ISREG(m)  (((m) & S_IFMT) == S_IFREG)
@@ -79,6 +92,11 @@ struct stat
 
 int fstat(__ptos_fd_t handle, struct stat *buff);
 int stat(const char *path, struct stat *buff);
+int lstat(const char *path, struct stat *buff);
+int stat64(const char *path, struct stat64 *buff);
+int lstat64(const char *path, struct stat64 *buff);
+int fstat64(__ptos_fd_t fd, struct stat64 *buff);
+int mkdir(const char *path, unsigned int mode);
 
 __END_DECLS
 

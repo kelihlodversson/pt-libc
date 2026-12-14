@@ -28,3 +28,24 @@ struct mem_chunk
 extern struct mem_chunk _mchunk_free_list;
 
 void __mallocChunkSize(size_t siz);
+
+
+#if defined(__ptos__)
+#include "thread_internal.h"
+extern uint32_t __ptos_heap_lock;
+static inline void lock_heap(void)
+{
+    if (__ptos_threads_started)
+        (void)__ptos_lock_timed(&__ptos_heap_lock, CLOCK_MONOTONIC, NULL);
+}
+static inline void unlock_heap(void)
+{
+    /* A creator can enable locking while a previously single-threaded
+     * allocation was on the CPU only after that allocation returns. */
+    if (__ptos_threads_started)
+        __ptos_unlock(&__ptos_heap_lock);
+}
+#else
+static inline void lock_heap(void) {}
+static inline void unlock_heap(void) {}
+#endif

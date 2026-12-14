@@ -224,6 +224,7 @@ $(1)/%.o:$(ARCHDIR)/%.S
 	$(Q)$(CC) -MMD -MP -MF $$(@:.o=.d) $$(CFLAGS) $(INCLUDE) -c $$< -o $$@
 endef
 $(foreach DIR,$(LIBDIRS),$(eval $(call CC_TEMPLATE,$(DIR))))
+$(addsuffix /pthread_once.o,$(OBJDIRS)): CFLAGS += -fexceptions
 
 $(BUILDDIR)/crt0.o: $(ARCHDIR)/crt0.S
 	$(Q)echo "CC $(@)"
