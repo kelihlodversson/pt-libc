@@ -10,9 +10,6 @@
 #define GEMDOS_PSETTHREADPTR 0x1c3
 #define GEMDOS_PGETTHREADPTR 0x1c4
 
-#define PTOS_CLONE_VM 1u
-#define PTOS_CLONE_SAME_PROCESS 2u
-
 typedef struct __attribute__((packed, aligned(2))) {
     int64_t seconds;
     uint32_t nanoseconds;
@@ -32,21 +29,5 @@ typedef struct {
     int64_t seconds;
     uint32_t nanoseconds, reserved;
 } ptos_timespec64;
-
-/* The native m68k Pclone callback always takes its argument on the stack. */
-#if defined(__m68k__) && defined(__FASTCALL__)
-typedef void (__attribute__((__cdecl__)) *ptos_thread_entry)(void *);
-#else
-typedef void (*ptos_thread_entry)(void *);
-#endif
-
-struct ptos_clone_args {
-    uint32_t flags;
-    ptos_thread_entry entry;
-    void *argument, *stack;
-    uint32_t stack_size;
-    void *thread_pointer;
-    int32_t *child_tid, *child_pid;
-};
 
 #endif

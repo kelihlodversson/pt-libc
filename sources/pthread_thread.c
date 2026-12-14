@@ -7,6 +7,24 @@
 #include "thread_internal.h"
 
 #define DEFAULT_STACK_SIZE (64UL * 1024UL)
+#define PTOS_CLONE_VM 1u
+#define PTOS_CLONE_SAME_PROCESS 2u
+
+/* The native m68k Pclone callback always takes its argument on the stack. */
+#if defined(__m68k__) && defined(__FASTCALL__)
+typedef void (__attribute__((__cdecl__)) *ptos_thread_entry)(void *);
+#else
+typedef void (*ptos_thread_entry)(void *);
+#endif
+
+struct thread_clone_args {
+    uint32_t flags;
+    ptos_thread_entry entry;
+    void *argument, *stack;
+    uint32_t stack_size;
+    void *thread_pointer;
+    int32_t *child_tid, *child_pid;
+};
 
 static struct __ptos_thread initial_thread;
 static pthread_t threads = &initial_thread;
@@ -120,7 +138,7 @@ static int create_thread(pthread_t *out, size_t size, int detached, int is_reape
                          void *(*entry)(void *), void *argument)
 {
     pthread_t thread;
-    struct ptos_clone_args clone;
+    struct thread_clone_args clone;
     long result;
     int error;
 
@@ -144,7 +162,7 @@ static int create_thread(pthread_t *out, size_t size, int detached, int is_reape
     thread->is_reaper = is_reaper;
     thread->entry = entry;
     thread->argument = argument;
-    clone = (struct ptos_clone_args){
+    clone = (struct thread_clone_args){
         .flags = PTOS_CLONE_VM | PTOS_CLONE_SAME_PROCESS,
         .entry = thread_entry, .argument = thread,
         .stack = (void *)(((uintptr_t)thread->stack_allocation + 15) & ~(uintptr_t)15),
