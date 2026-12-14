@@ -134,6 +134,10 @@ jobs:
           sh tests/hosted-runtime/check.sh "$CROSSPREFIX" "$stage" "$RUNNER_TEMP/hosted.elf.shared" shared
           sh tests/libcmpt/boot.sh ${{ matrix.target }} "$GITHUB_WORKSPACE" "$RUNNER_TEMP/hosted.elf" "$stage/lib/libcmpt.so"
           sh tests/libcmpt/boot.sh ${{ matrix.target }} "$GITHUB_WORKSPACE" "$RUNNER_TEMP/hosted.elf.shared" "$stage/lib/libcmpt.so" "$stage/lib/libc.so"
+          if [ '${{ matrix.target }}' = X32 ]; then
+            PTLIBC_TEST_TLS_ALIGNMENT=4 sh tests/hosted-runtime/check.sh "$CROSSPREFIX" "$stage" "$RUNNER_TEMP/small-tls.elf"
+            sh tests/libcmpt/boot.sh X32 "$GITHUB_WORKSPACE" "$RUNNER_TEMP/small-tls.elf" "$stage/lib/libcmpt.so"
+          fi
       - name: Boot the m68k register-ABI consumer
         if: matrix.target == 'M68K'
         working-directory: candidate

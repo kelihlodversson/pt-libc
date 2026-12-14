@@ -19,5 +19,19 @@ case "$link" in
     *) exit 2 ;;
 esac
 "${prefix}g++" "$@" -std=c++20 -O2 -ffreestanding -fno-pie -fno-exceptions -fuse-cxa-atexit \
+    "-DPTLIBC_TEST_TLS_ALIGNMENT=${PTLIBC_TEST_TLS_ALIGNMENT:-64}" \
     -nostdlib -no-pie -I"$stage/include" -Wl,-e,_start,-z,max-page-size=4096,-Ttext-segment="$base" \
     "$stage/lib/elfcrt0.o" "$root/client.cc" "$libc" -lgcc -o "$output"
+
+if [ "${PTLIBC_TEST_TLS_ALIGNMENT:-64}" = 4 ]; then
+    # Guard the regression against changes in the compiler's TLS layout.
+    tls=$("${prefix}readelf" -Wl "$output" | awk '$1 == "TLS" {print $3, $6, $NF}')
+    set -- $tls
+    test "$#" -eq 3
+    mask=$(( $3 - 1 ))
+    extent=$(( ($2 + ($1 & mask) + mask) & ~mask ))
+    if [ "$(( extent % 16 ))" -eq 0 ]; then
+        echo "The small TLS probe needs an ELF extent that is not 16-byte aligned" >&2
+        exit 1
+    fi
+fi
