@@ -51,6 +51,8 @@ test "$imports" = "$symbols"
 
 "${prefix}gcc" -DTEST_SHARED_LIBC "$@" "$libc" -lgcc -o "$output.shared"
 "${prefix}readelf" -dW "$output.shared" | grep -F '(NEEDED)' | grep -F "[$cname]"
-for symbol in __libc_start_main opendir readdir spawnve errno; do
+for symbol in __libc_start_main opendir readdir spawnve __errno_location; do
     "${prefix}nm" -Du "$output.shared" | grep -w "$symbol"
 done
+# The data symbol is also part of the unthreaded legacy ABI.
+"${prefix}nm" -D --defined-only "$libc" | grep -w errno

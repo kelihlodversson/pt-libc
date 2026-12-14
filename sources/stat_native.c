@@ -109,15 +109,22 @@ int symlink(const char *target, const char *path)
 
 ssize_t readlink(const char *path, char *out, size_t capacity)
 {
+    char target[1024];
     char *end;
+    size_t bytes;
 
-    /* FreeMiNT Freadlink requires a NUL-terminated result and a WORD size. */
+    if (!out)
+        return status(-EFAULT);
     if (!capacity)
         return status(-EINVAL);
-    if (capacity > INT16_MAX)
-        capacity = INT16_MAX;
-    if (status(Freadlink(capacity, out, path)) < 0)
+    if (status(Freadlink(sizeof(target), target, path)) < 0)
         return -1;
-    end = memchr(out, '\0', capacity);
-    return end ? end - out : status(-EOVERFLOW);
+    end = memchr(target, '\0', sizeof(target));
+    if (!end)
+        return status(-EOVERFLOW);
+    bytes = end - target;
+    if (bytes > capacity)
+        bytes = capacity;
+    memcpy(out, target, bytes);
+    return bytes;
 }

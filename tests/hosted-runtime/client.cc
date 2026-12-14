@@ -20,8 +20,14 @@ static pthread_cond_t gate = PTHREAD_COND_INITIALIZER;
 static int arrivals, permits, completed, destroyed;
 static int order_failed;
 
-static thread_local int initialized = 73;
+alignas(64) static thread_local int initialized = 73;
 static thread_local int zeroed;
+static int constructor_tls;
+
+__attribute__((constructor)) static void inspect_constructor_tls()
+{
+    constructor_tls = initialized;
+}
 
 struct Guard {
     int value;
@@ -31,6 +37,7 @@ struct Guard {
         if (value != initialized || errno != 100 + value)
             order_failed = 1;
         destroyed++;
+        pthread_cond_signal(&ready);
         pthread_mutex_unlock(&mutex);
     }
 };
@@ -53,7 +60,8 @@ static void check(bool ok, const char *part)
 static void *worker(void *arg)
 {
     const intptr_t id = (intptr_t)arg;
-    check(initialized == 73 && zeroed == 0, "fresh thread TLS");
+    check(initialized == 73 && zeroed == 0 && ((uintptr_t)&initialized & 63) == 0,
+          "fresh aligned thread TLS");
     initialized = id;
     errno = 100 + id;
     check(guard.value == id + 1, "TLS dynamic initializer");
@@ -112,8 +120,20 @@ static void exercise_filesystem()
     check(fstat64(fd, &info) == 0 && info.st_size == 3 && S_ISREG(info.st_mode), "descriptor stat");
     check(trap_1_wwl(0x15d, (short)fd, (long)&compatible) == 0 && compatible.size == 3,
           "FreeMiNT descriptor stat");
+    check(Fforce(0x8000, fd) == 0, "wide descriptor");
+    check(fstat64(0x8000, &info) == 0 && info.st_size == 3 && Fclose(0x8000) == 0,
+          "wide descriptor stat");
     check(Fseek(0, fd, 1) == 1 && Fclose(fd) == 0, "stat preserved offset");
     check(stat64(path, &info) == 0 && info.st_size == 3, "exact-path stat");
+#if defined(__arm__) || defined(__m68k__)
+    check(stat64("Q:/sparse", &info) == 0 && info.st_size == (1LL << 32) + 123,
+          "wide provider size");
+    check(stat64("Q:/link", &info) == 0 && S_ISREG(info.st_mode), "follow link");
+    check(lstat64("Q:/link", &info) == 0 && S_ISLNK(info.st_mode), "no-follow link");
+    char target[16]{};
+    check(readlink("Q:/link", target, sizeof(target)) == 6 &&
+          memcmp(target, "sparse", 6) == 0, "read link");
+#endif
     check(rename(path, renamed) == 0, "rename");
     DIR *dir = opendir(".");
     check(dir != nullptr, "directory open");
@@ -128,11 +148,11 @@ static void exercise_filesystem()
 
 int main()
 {
-    pthread_t first, second, sleeper;
+    pthread_t first, second, detached, sleeper;
     void *result;
     timeval original{}, advanced{}, observed{};
 
-    check(initialized == 73 && zeroed == 0, "main TLS template");
+    check(initialized == 73 && zeroed == 0 && constructor_tls == 73, "TLS before constructors");
     check(pthread_create(&first, nullptr, worker, (void *)1) == 0, "create first thread");
     check(pthread_create(&second, nullptr, worker, (void *)2) == 0, "create second thread");
     check(pthread_mutex_lock(&mutex) == 0, "lock main mutex");
@@ -149,10 +169,22 @@ int main()
     check(pthread_join(second, &result) == 0 && result == (void *)2, "join second");
     check(destroyed == 2 && !order_failed && initialized == 73, "TLS destruction and isolation");
 
+    check(pthread_create(&detached, nullptr, worker, (void *)3) == 0 &&
+          pthread_detach(detached) == 0, "detach a live thread");
+    pthread_mutex_lock(&mutex);
+    while (arrivals != 3)
+        check(pthread_cond_wait(&ready, &mutex) == 0, "wait for detached arrival");
+    permits = 1;
+    pthread_cond_signal(&gate);
+    while (destroyed != 3)
+        check(pthread_cond_wait(&ready, &mutex) == 0, "wait for detached TLS destruction");
+    pthread_mutex_unlock(&mutex);
+    check(!order_failed, "detached TLS destruction and isolation");
+
     check(gettimeofday(&original, nullptr) == 0, "realtime clock");
     check(pthread_create(&sleeper, nullptr, timer, nullptr) == 0, "create timer thread");
     pthread_mutex_lock(&mutex);
-    while (arrivals != 3)
+    while (arrivals != 4)
         check(pthread_cond_wait(&ready, &mutex) == 0, "wait for timer");
     advanced = original;
     advanced.tv_sec += 60;
