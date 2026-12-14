@@ -39,15 +39,22 @@ int clock_gettime(clockid_t clock, struct timespec *out)
 int clock_getres(clockid_t clock, struct timespec *out)
 {
     ptos_timespec64 sample;
-    int error = read_clock(clock, &sample);
+    long result;
+    int legacy;
 
-    if (error) {
-        errno = error;
+    if (clock != CLOCK_REALTIME && clock != CLOCK_MONOTONIC) {
+        errno = EINVAL;
+        return -1;
+    }
+    result = Tclock_gettime64(clock, &sample);
+    legacy = result == -ENOSYS && clock == CLOCK_REALTIME;
+    if (result < 0 && !legacy) {
+        errno = -result;
         return -1;
     }
     if (out) {
-        out->tv_sec = 0;
-        out->tv_nsec = 5000000L;
+        out->tv_sec = legacy ? 2 : 0;
+        out->tv_nsec = legacy ? 0 : clock == CLOCK_MONOTONIC ? 5000000L : 20000000L;
     }
     return 0;
 }

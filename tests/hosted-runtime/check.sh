@@ -14,7 +14,7 @@ case "$("${prefix}gcc" -dumpmachine)" in
 esac
 case "$link" in
     static) set -- "$@" -static -Wl,-q,-z,noseparate-code; libc="$stage/lib/libc.a" ;;
-    shared) set -- "$@" -Wl,--hash-style=sysv,-z,now,--dynamic-linker,"/GEMSYS/LIB/$arch/LD.SO"
+    shared) set -- "$@" -Wl,-rpath-link,"$stage/lib",--hash-style=sysv,-z,now,--dynamic-linker,"/GEMSYS/LIB/$arch/LD.SO"
             libc="$stage/lib/libc.so" ;;
     *) exit 2 ;;
 esac

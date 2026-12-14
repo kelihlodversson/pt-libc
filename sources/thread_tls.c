@@ -52,6 +52,11 @@ int __ptos_allocate_tls(pthread_t thread)
     free(allocation);
     return ENOSYS;
 #endif
+#if defined(__m68k__)
+    memcpy(template - sizeof(thread), &thread, sizeof(thread));
+#else
+    ((pthread_t *)tp)[1] = thread;
+#endif
     if (tls_filesz)
         memcpy(template, tls_image, tls_filesz);
     thread->thread_pointer = (void *)tp;
@@ -100,21 +105,28 @@ int __ptos_tls_start(const uint32_t *phdr, uint32_t count, uint32_t bias)
     return 0;
 }
 
+pthread_t __ptos_tls_thread(void)
+{
+    void *tp = NULL;
+    pthread_t thread;
+
+    if (!tls_started || Pgetthreadptr(&tp) < 0 || !tp)
+        return NULL;
+#if defined(__m68k__)
+    memcpy(&thread, (char *)tp - 0x7000 - sizeof(thread), sizeof(thread));
+#else
+    thread = ((pthread_t *)tp)[1];
+#endif
+    return thread;
+}
+
 int *__errno_location(void)
 {
-    pthread_t thread = tls_started ? __ptos_current_thread() : NULL;
+    pthread_t thread = __ptos_tls_thread();
     return thread ? &thread->error : &errno;
 }
 
-#if defined(__m68k__)
-void *__m68k_read_tp(void);
-void *__m68k_read_tp(void)
-{
-    void *tp = NULL;
-    (void)Pgetthreadptr(&tp);
-    return tp;
-}
-#elif defined(__arm__)
+#if defined(__arm__)
 void *__aeabi_read_tp(void);
 void *__aeabi_read_tp(void)
 {

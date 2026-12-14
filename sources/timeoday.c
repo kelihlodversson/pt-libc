@@ -10,10 +10,16 @@ int gettimeofday(struct timeval *tp, struct timezone *tzp)
 	unsigned short tos_date;
 	struct tm now;
 
-    long result = Tgettimeofday(tp, tzp);
+    long tz[2]; /* the wire layout is two LONGs, even for -mshort callers */
+    long result = Tgettimeofday(tp, tzp ? tz : NULL);
     if (result != -ENOSYS) {
-        if (result >= 0)
+        if (result >= 0) {
+            if (tzp) {
+                tzp->tz_minuteswest = tz[0];
+                tzp->tz_dsttime = tz[1];
+            }
             return 0;
+        }
         errno = -result;
         return -1;
     }
@@ -48,7 +54,14 @@ int gettimeofday(struct timeval *tp, struct timezone *tzp)
 
 int settimeofday(const struct timeval *tv, const struct timezone *tz)
 {
-    long result = Tsettimeofday(tv, tz);
+    long wire[2];
+    long result;
+
+    if (tz) {
+        wire[0] = tz->tz_minuteswest;
+        wire[1] = tz->tz_dsttime;
+    }
+    result = Tsettimeofday(tv, tz ? wire : NULL);
     if (result >= 0)
         return 0;
     errno = -result;

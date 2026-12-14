@@ -8,6 +8,8 @@
 static struct __ptos_thread initial_thread;
 static pthread_t threads = &initial_thread;
 static pthread_t reap_head, reap_tail, reaper;
+static unsigned int workers;
+static int initial_exiting;
 static uint32_t thread_lock __attribute__((aligned(4)));
 static uint32_t reap_generation __attribute__((aligned(4)));
 int __ptos_threads_started;
@@ -24,15 +26,7 @@ static void unlock_threads(void)
 
 pthread_t __ptos_current_thread(void)
 {
-    pthread_t thread;
-    void *pointer = NULL;
-
-    if (!__ptos_threads_started || Pgetthreadptr(&pointer) < 0 || !pointer)
-        return &initial_thread;
-    lock_threads();
-    for (thread = threads; thread && thread->thread_pointer != pointer; thread = thread->next)
-        ;
-    unlock_threads();
+    pthread_t thread = __ptos_tls_thread();
     return thread ? thread : &initial_thread;
 }
 
@@ -119,7 +113,7 @@ static void thread_entry(void *arg)
     pthread_exit(thread->entry(thread->argument));
 }
 
-static int create_thread(pthread_t *out, size_t size, int detached,
+static int create_thread(pthread_t *out, size_t size, int detached, int is_reaper,
                          void *(*entry)(void *), void *argument)
 {
     pthread_t thread;
@@ -144,6 +138,7 @@ static int create_thread(pthread_t *out, size_t size, int detached,
         return error;
     }
     thread->detached = detached;
+    thread->is_reaper = is_reaper;
     thread->entry = entry;
     thread->argument = argument;
     clone = (struct ptos_clone_args){
@@ -157,6 +152,8 @@ static int create_thread(pthread_t *out, size_t size, int detached,
     lock_threads();
     thread->next = threads;
     threads = thread;
+    if (!is_reaper)
+        ++workers;
     __ptos_threads_started = 1;
     unlock_threads();
 
@@ -164,6 +161,8 @@ static int create_thread(pthread_t *out, size_t size, int detached,
     if (result < 0) {
         lock_threads();
         unlink_thread(thread);
+        if (!is_reaper)
+            --workers;
         unlock_threads();
         destroy_thread(thread);
         return -result;
@@ -179,16 +178,20 @@ static void *reap_threads(void *argument)
         pthread_t thread;
         uint32_t generation;
         long result;
+        int finish;
 
         lock_threads();
         thread = reap_head;
         generation = thread_load(&reap_generation);
+        finish = !thread && initial_exiting && !workers;
         if (thread) {
             reap_head = thread->reap_next;
             if (!reap_head)
                 reap_tail = NULL;
         }
         unlock_threads();
+        if (finish)
+            exit(0);
         if (!thread) {
             (void)Pwaitword(&reap_generation, generation, NULL, CLOCK_MONOTONIC);
             continue;
@@ -213,7 +216,7 @@ static int ensure_reaper(void)
     if (error)
         return error;
     if (!reaper)
-        error = create_thread(&reaper, DEFAULT_STACK_SIZE, 0, reap_threads, NULL);
+        error = create_thread(&reaper, DEFAULT_STACK_SIZE, 0, 1, reap_threads, NULL);
     pthread_mutex_unlock(&lock);
     return error;
 }
@@ -227,7 +230,7 @@ int pthread_create(pthread_t *out, const pthread_attr_t *attr,
     if (error)
         return error;
     return create_thread(out, attr ? attr->stack_size : DEFAULT_STACK_SIZE,
-                         detached, entry, argument);
+                         detached, 0, entry, argument);
 }
 
 int pthread_join(pthread_t thread, void **result)
@@ -290,8 +293,16 @@ void pthread_exit(void *result)
     lock_threads();
     thread->result = result;
     thread->finished = 1;
+    if (thread == &initial_thread)
+        initial_exiting = 1;
+    else if (!thread->is_reaper)
+        --workers;
     if (thread->detached)
         queue_reap(thread);
+    else if (reaper && initial_exiting && !workers) {
+        thread_add(&reap_generation, 1);
+        (void)Pwakeword(&reap_generation, 1);
+    }
     unlock_threads();
     Pterm(0);
     __builtin_unreachable();

@@ -18,7 +18,7 @@ struct __ptos_thread {
     void *argument, *result;
     int32_t tid;
     int error;
-    unsigned detached, finished, claimed;
+    unsigned detached, finished, claimed, is_reaper;
     thread_dtor *destructors;
     struct {
         pthread_key_t key;
@@ -29,6 +29,7 @@ struct __ptos_thread {
 extern int __ptos_threads_started;
 int __ptos_tls_start(const uint32_t *, uint32_t, uint32_t);
 int __ptos_allocate_tls(pthread_t);
+pthread_t __ptos_tls_thread(void);
 pthread_t __ptos_current_thread(void);
 void __ptos_run_tls_destructors(void);
 void __ptos_run_key_destructors(pthread_t);
