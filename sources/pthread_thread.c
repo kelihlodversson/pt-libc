@@ -299,7 +299,7 @@ void pthread_exit(void *result)
         --workers;
     if (thread->detached)
         queue_reap(thread);
-    else if (reaper && initial_exiting && !workers) {
+    else if (initial_exiting && !workers) {
         thread_add(&reap_generation, 1);
         (void)Pwakeword(&reap_generation, 1);
     }

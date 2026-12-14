@@ -89,6 +89,9 @@ int __ptos_tls_start(const uint32_t *phdr, uint32_t count, uint32_t bias)
         break;
     }
 
+    if (count && i == count)
+        return 0; /* A program without PT_TLS binds lazily on pthread_create. */
+
     initial = __ptos_current_thread();
     error = __ptos_allocate_tls(initial);
     if (error)
