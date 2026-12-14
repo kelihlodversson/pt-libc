@@ -1,3 +1,6 @@
+#include <features.h>
+
+#ifdef __PTLIBC_NATIVE_THREADS
 #include <errno.h>
 #include <time.h>
 #include <sys/time.h>
@@ -111,3 +114,4 @@ int nanosleep(const struct timespec *req, struct timespec *remaining)
     errno = error;
     return -1;
 }
+#endif

@@ -1,3 +1,6 @@
+#include <features.h>
+
+#ifdef __PTLIBC_NATIVE_THREADS
 #define _PTOS_LEGACY_ERRNO
 #include <errno.h>
 #include <stdlib.h>
@@ -169,3 +172,4 @@ void __ptos_run_tls_destructors(void)
         free(dtor);
     }
 }
+#endif

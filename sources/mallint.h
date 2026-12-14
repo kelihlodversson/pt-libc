@@ -30,7 +30,9 @@ extern struct mem_chunk _mchunk_free_list;
 void __mallocChunkSize(size_t siz);
 
 
-#if defined(__ptos__)
+#include <features.h>
+
+#ifdef __PTLIBC_NATIVE_THREADS
 #include "thread_internal.h"
 extern uint32_t __ptos_heap_lock;
 static inline void lock_heap(void)

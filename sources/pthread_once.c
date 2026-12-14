@@ -1,3 +1,6 @@
+#include <features.h>
+
+#ifdef __PTLIBC_NATIVE_THREADS
 #include <errno.h>
 #include "thread_internal.h"
 
@@ -31,3 +34,4 @@ int pthread_once(pthread_once_t *once, void (*init)(void))
             return -result;
     }
 }
+#endif

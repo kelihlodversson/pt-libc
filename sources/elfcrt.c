@@ -8,7 +8,9 @@
 #include <unistd.h>
 #include <mint/runtime_context.h>
 #include "elfcrt.h"
+#ifdef __PTLIBC_NATIVE_THREADS
 #include "thread_internal.h"
+#endif
 
 #define AT_PHDR 3
 #define AT_PHENT 4
@@ -107,10 +109,12 @@ void __CDECL __libc_start_main(const uint32_t *stack, ExitFn finalizer, LibcMain
     if (argc > 16384 || argv[argc])
         no_startup();
     __libc_elf_publish_vectors(argc, argv, argv + argc + 1);
+#ifdef __PTLIBC_NATIVE_THREADS
     if (getauxval(AT_PHENT) == 32 &&
         __ptos_tls_start((const uint32_t *)(uintptr_t)getauxval(AT_PHDR),
                          getauxval(AT_PHNUM), getauxval(AT_PTOS_LOADBIAS)))
         no_startup();
+#endif
     (void)Pdomain(1);
     if (_stksize > 0)
         (void)Psetlimit(PSETLIMIT_STACK, _stksize);

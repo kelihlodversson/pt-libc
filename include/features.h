@@ -1,6 +1,11 @@
 #ifndef	_FEATURES_H
 #define	_FEATURES_H	1
 
+/* The thread primitives require the native ELF/MMU syscall ABI. */
+#if defined(__ptos__) && defined(__ELF__) && !defined(__mcoldfire__)
+# define __PTLIBC_NATIVE_THREADS 1
+#endif
+
 #undef	__USE_ISOC11
 #undef	__USE_ISOC99
 #undef	__USE_ISOC95

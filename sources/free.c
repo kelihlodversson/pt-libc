@@ -13,7 +13,7 @@
 struct mem_chunk _mchunk_free_list = { VAL_FREE, &_mchunk_free_list, &_mchunk_free_list, 0 };
 
 
-#if defined(__ptos__)
+#ifdef __PTLIBC_NATIVE_THREADS
 uint32_t __ptos_heap_lock __attribute__((aligned(4)));
 #endif
 

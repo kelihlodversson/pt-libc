@@ -1,3 +1,4 @@
+#if defined(__ptos__) && defined(__ELF__) && !defined(__mcoldfire__)
 /* GCC's TLS helper convention returns the pointer in A0. */
 #include "libc-symbols.h"
 
@@ -21,4 +22,5 @@ C_SYMBOL_NAME(__m68k_read_tp):
 #ifdef __ELF__
     .size C_SYMBOL_NAME(__m68k_read_tp), .-C_SYMBOL_NAME(__m68k_read_tp)
     .section .note.GNU-stack,"",@progbits
+#endif
 #endif

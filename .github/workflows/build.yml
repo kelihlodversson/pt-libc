@@ -110,7 +110,7 @@ jobs:
       - name: Build pTOS with directory handles and the ELF interpreter
         run: |
           make ${{ matrix.kernel }}_defconfig
-          CONFIG_= python3 -m setconfig CONF_WITH_XFS=y CONF_WITH_ELF_SHARED=y CONF_WITH_X86_64_MEMTEST=n
+          CONFIG_= python3 -m setconfig CONF_WITH_ELF_SHARED=y CONF_WITH_X86_64_MEMTEST=n
           make -j2 ${{ matrix.image }} obj/ldso/ld.so
       - name: Build, install and call the shared library
         working-directory: candidate

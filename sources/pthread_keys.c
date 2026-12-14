@@ -1,3 +1,6 @@
+#include <features.h>
+
+#ifdef __PTLIBC_NATIVE_THREADS
 #include <errno.h>
 #include "thread_internal.h"
 
@@ -101,3 +104,4 @@ void __ptos_run_key_destructors(pthread_t thread)
             return;
     }
 }
+#endif

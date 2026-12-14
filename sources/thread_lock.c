@@ -1,3 +1,6 @@
+#include <features.h>
+
+#ifdef __PTLIBC_NATIVE_THREADS
 #include <errno.h>
 #include "thread_internal.h"
 
@@ -25,3 +28,4 @@ void __ptos_unlock(uint32_t *word)
         (void)Pwakeword(word, 1);
 }
 
+#endif

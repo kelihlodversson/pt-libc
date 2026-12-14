@@ -1,5 +1,7 @@
 #ifndef __ASSEMBLER__
+#include <features.h>
 extern int errno;
+#ifdef __PTLIBC_NATIVE_THREADS
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -7,8 +9,9 @@ int *__errno_location(void);
 #ifdef __cplusplus
 }
 #endif
-#if defined(__ptos__) && !defined(_PTOS_LEGACY_ERRNO)
+#ifndef _PTOS_LEGACY_ERRNO
 #define errno (*__errno_location())
+#endif
 #endif
 #endif
 

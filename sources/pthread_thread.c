@@ -1,3 +1,6 @@
+#include <features.h>
+
+#ifdef __PTLIBC_NATIVE_THREADS
 #include <errno.h>
 #include <sched.h>
 #include <stdlib.h>
@@ -307,3 +310,4 @@ void pthread_exit(void *result)
     Pterm(0);
     __builtin_unreachable();
 }
+#endif

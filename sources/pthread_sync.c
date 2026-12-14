@@ -1,3 +1,6 @@
+#include <features.h>
+
+#ifdef __PTLIBC_NATIVE_THREADS
 #include <errno.h>
 #include "thread_internal.h"
 
@@ -193,3 +196,4 @@ int pthread_cond_broadcast(pthread_cond_t *cond)
     return cond_notify(cond, INT32_MAX);
 }
 
+#endif
