@@ -144,7 +144,7 @@ static __ptos_fd_t _open_v(const char *_filename, int iomode, va_list argp)
 
 	rv = -ENOSYS;
     if (iomode & O_NOFOLLOW)
-		rv = Fstat64(1, filename, &sb);
+		rv = lstat(filename, &sb) == 0 ? 0 : -errno;
 	if (rv == -ENOSYS)
 	{
 		rv = stat(filename, &sb);

@@ -3,10 +3,11 @@
 #include <errno.h>
 #include <sys/stat.h>
 #include "lib.h"
+#include "stat_native.h"
 
 #define X_MAGIC   0x601a
 
-int stat(const char *path, struct stat *buff)
+static int legacy_stat(const char *path, struct stat *buff)
 {
     _DTA* old_dta = Fgetdta();
     _DTA dta;
@@ -66,4 +67,29 @@ int stat(const char *path, struct stat *buff)
     }
 
     return 0;
+}
+
+
+int stat(const char *path, struct stat *buff)
+{
+    struct stat64 wide;
+    int result = stat64(path, &wide);
+
+    if (result == 0)
+        return __ptos_narrow_stat(&wide, buff);
+    if (errno == ENOSYS)
+        return legacy_stat(path, buff);
+    return -1;
+}
+
+int lstat(const char *path, struct stat *buff)
+{
+    struct stat64 wide;
+    int result = lstat64(path, &wide);
+
+    if (result == 0)
+        return __ptos_narrow_stat(&wide, buff);
+    if (errno == ENOSYS)
+        return legacy_stat(path, buff);
+    return -1;
 }

@@ -24,7 +24,7 @@
 #include <errno.h>
 #if !_LIBC
 # if !defined errno && !defined HAVE_ERRNO_DECL
-extern int errno;
+
 # endif
 # undef __set_errno
 # define __set_errno(ev) ((errno) = (ev))

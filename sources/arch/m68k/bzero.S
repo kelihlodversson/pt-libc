@@ -11,6 +11,9 @@
 
 #ifdef Lmemset
 	.globl C_SYMBOL_NAME(memset)
+#ifdef __ELF__
+	.type C_SYMBOL_NAME(memset), @function
+#endif
 
 |	void *memset( void *dest, int val, size_t len );
 |	returns dest
@@ -44,6 +47,11 @@ C_SYMBOL_NAME(memset):
 	.globl C_SYMBOL_NAME(bzero)
 	.globl C_SYMBOL_NAME(_bzero)
 	.globl C_SYMBOL_NAME(__bzero)
+#ifdef __ELF__
+	.type C_SYMBOL_NAME(bzero), @function
+	.type C_SYMBOL_NAME(_bzero), @function
+	.type C_SYMBOL_NAME(__bzero), @function
+#endif
 
 |	void bzero( void *dest, size_t length );
 |	void _bzero( void *dest, unsigned long length );

@@ -3,10 +3,11 @@
 #include <errno.h>
 #include <sys/stat.h>
 #include "lib.h"
+#include "stat_native.h"
 
 #define X_MAGIC   0x601a
 
-int fstat(__ptos_fd_t handle, struct stat *buff)
+static int legacy_fstat(__ptos_fd_t handle, struct stat *buff)
 {
     long fpos;
     long ftime;
@@ -67,4 +68,15 @@ int fstat(__ptos_fd_t handle, struct stat *buff)
     Fseek(fpos, handle, SEEK_SET);
 
     return 0;
+}
+
+
+int fstat(__ptos_fd_t handle, struct stat *buff)
+{
+    struct stat64 wide;
+    if (fstat64(handle, &wide) == 0)
+        return __ptos_narrow_stat(&wide, buff);
+    if (errno == ENOSYS)
+        return legacy_fstat(handle, buff);
+    return -1;
 }

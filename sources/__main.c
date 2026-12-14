@@ -1,7 +1,8 @@
 #include <stdlib.h>
 #include "lib.h"
 
-#ifdef __GCC_HAVE_INITFINI_ARRAY_SUPPORT
+/* The native linker gathers both legacy .ctors and .init_array entries. */
+#if defined(__GCC_HAVE_INITFINI_ARRAY_SUPPORT) || defined(__PTLIBC_NATIVE_THREADS)
 
 /*
  * Support for the init/fini initialization mechanism.
@@ -57,4 +58,4 @@ void __main(void)
 	call_init(__libc_argc, __libc_argv, environ);
 }
 
-#endif /* __GCC_HAVE_INITFINI_ARRAY_SUPPORT */
+#endif

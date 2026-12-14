@@ -9,6 +9,8 @@ shift 3
 work=$(mktemp -d)
 stage="$work/root"
 pid=
+expected=${PTLIBC_BOOT_EXPECT:-libcmpt dynamic client: PASS}
+failure=${PTLIBC_BOOT_FAILURE:-libcmpt failed:}
 cleanup() {
     if [ -n "$pid" ]; then kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true; fi
     rm -rf "$work"
@@ -54,14 +56,15 @@ if [ -n "${QEMU_DATA_DIR:-}" ]; then set -- "$@" -L "$QEMU_DATA_DIR"; fi
 "$@" -nic none -display none -monitor none -serial "file:$work/serial" &
 pid=$!
 for i in $(seq 1 60); do
-    if grep -F 'libcmpt dynamic client: PASS' "$work/serial" 2>/dev/null; then
+    if grep -F "$expected" "$work/serial" 2>/dev/null; then
+        if [ -n "${PTLIBC_BOOT_EXPECT:-}" ]; then exit 0; fi
         grep -F 'Retired directory traps: PASS' "$work/serial"
         grep -F 'Legacy directory fork after first entry: PASS' "$work/serial"
         grep -F 'Dreadents independent fork cursor and Fdup aliases: PASS' "$work/serial"
         grep -F 'Dreadents flags' "$work/serial"
         exit 0
     fi
-    grep -Fq 'libcmpt failed:' "$work/serial" 2>/dev/null && break
+    grep -Fq "$failure" "$work/serial" 2>/dev/null && break
     kill -0 "$pid" 2>/dev/null || break
     sleep 1
 done

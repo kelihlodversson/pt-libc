@@ -1,7 +1,26 @@
 #ifndef __ASSEMBLER__
+#include <features.h>
 extern int errno;
+#ifdef __PTLIBC_NATIVE_THREADS
+#ifdef __cplusplus
+extern "C" {
+#endif
+int *__errno_location(void);
+#ifdef __cplusplus
+}
+#endif
+#ifndef _PTOS_LEGACY_ERRNO
+#define errno (*__errno_location())
+#endif
+#endif
 #endif
 
+#define EPERM  38
+#define ESRCH  20
+#define EDEADLK 22
+#define EBUSY  2
+#define EXDEV  48
+#define EOVERFLOW 122
 #define ENODEV  15
 #define EINVAL  25
 #define ENOMEM  39

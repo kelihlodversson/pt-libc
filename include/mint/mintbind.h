@@ -12,6 +12,7 @@
 
 #include <mint/pinfo.h>
 #include <mint/dreadents.h>
+#include <mint/hosted_runtime.h>
 
 __BEGIN_DECLS
 
@@ -24,6 +25,15 @@ __BEGIN_DECLS
 /* pTOS managed PROCESS-group exit. Older kernels return EINVFN/EINVAL.
  * Keep raw Pterm unchanged: it can be a THREAD-only operation. */
 #define Ptermgrp(status) ((long)trap_1_ww((short)0x192, (short)(status)))
+
+#define Pclone(args, size) trap_1_wll(0x190, (long)(args), (long)(size))
+#define Pthjoin(tid, status) trap_1_wll(0x191, (long)(tid), (long)(status))
+#define Tclock_gettime64(clock, out) trap_1_wwl(GEMDOS_TCLOCK_GETTIME64, (short)(clock), (long)(out))
+#define Pwaitword(word, expected, deadline, clock) \
+    trap_1_wlllw(GEMDOS_PWAITWORD, (long)(word), (long)(expected), (long)(deadline), (short)(clock))
+#define Pwakeword(word, count) trap_1_wll(GEMDOS_PWAKEWORD, (long)(word), (long)(count))
+#define Psetthreadptr(tp) trap_1_wl(GEMDOS_PSETTHREADPTR, (long)(tp))
+#define Pgetthreadptr(tp) trap_1_wl(GEMDOS_PGETTHREADPTR, (long)(tp))
 
 
 #if !defined(__XATTR) && !defined(__KERNEL__) && !defined(__KERNEL_MODULE__)
@@ -40,36 +50,42 @@ typedef struct xattr
 	long           st_size;
 	long           st_blksize;
 	long           st_blocks;
-	struct {
-		union {
-			unsigned long  tv_sec; /* actually time&date in DOSTIME format */
-			struct {
-				unsigned short time;
-				unsigned short date;
-			} d;
-		} u;
-	} st_mtim;
-#define st_mtime   st_mtim.u.tv_sec
-	struct {
-		union {
-			unsigned long  tv_sec; /* actually time&date in DOSTIME format */
-			struct {
-				unsigned short time;
-				unsigned short date;
-			} d;
-		} u;
-	} st_atim;
-#define st_atime   st_atim.u.tv_sec
-	struct {
-		union {
-			unsigned long  tv_sec; /* actually time&date in DOSTIME format */
-			struct {
-				unsigned short time;
-				unsigned short date;
-			} d;
-		} u;
-	} st_ctim;
-#define st_ctime   st_ctim.u.tv_sec
+	union {
+		struct {
+			union {
+				unsigned long tv_sec; /* packed GEMDOS date/time */
+				struct {
+					unsigned short time;
+					unsigned short date;
+				} d;
+			} u;
+		} st_mtim;
+		unsigned long st_mtime;
+	};
+	union {
+		struct {
+			union {
+				unsigned long tv_sec; /* packed GEMDOS date/time */
+				struct {
+					unsigned short time;
+					unsigned short date;
+				} d;
+			} u;
+		} st_atim;
+		unsigned long st_atime;
+	};
+	union {
+		struct {
+			union {
+				unsigned long tv_sec; /* packed GEMDOS date/time */
+				struct {
+					unsigned short time;
+					unsigned short date;
+				} d;
+			} u;
+		} st_ctim;
+		unsigned long st_ctime;
+	};
 	short          st_attr;
 	short res1;		/* reserved for future kernel use */
 	long res2[2];
@@ -341,8 +357,13 @@ long Fpoll(void *fds, unsigned long nfds, long timeout_ms);
 		trap_1_wwll(0x15b,(short)(fh),(long)(iovp),(long)(iovcnt))
 #define Freadv(fh, iovp, iovcnt) \
 		trap_1_wwll(0x15c,(short)(fh),(long)(iovp),(long)(iovcnt))
+#if MINT_NATIVE_FDS
+#define Ffstat64(fh, stat) \
+    trap_1_wll(GEMDOS_FFSTAT64_32, (gemdos_fd_t)(fh), (long)(stat))
+#else
 #define Ffstat64(fh, stat) \
 		trap_1_wwl(0x15d,(short)(fh),(long)(stat))
+#endif
 #define Psysctl(name, namelen, old, oldlenp, new, newlen) \
 		trap_1_wllllll(0x15e,(long)(name),(long)(namelen),(long)(old),(long)(oldlenp),(long)(new),(long)(newlen))
 #define Pemulation(which, op, a1, a2, a3, a4, a5, a6, a7) \

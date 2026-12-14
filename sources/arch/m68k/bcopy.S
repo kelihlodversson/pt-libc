@@ -13,6 +13,10 @@
 	.globl C_SYMBOL_NAME(bcopy)
 	.globl C_SYMBOL_NAME(memcpy)
 	.globl C_SYMBOL_NAME(memmove)
+#ifdef __ELF__
+	.type C_SYMBOL_NAME(memcpy), @function
+	.type C_SYMBOL_NAME(memmove), @function
+#endif
 
 #ifndef __FASTCALL__
 

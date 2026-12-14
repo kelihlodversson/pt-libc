@@ -95,8 +95,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: kelihlodversson/pTOS
-          # Use a kernel with the matching native descriptor opcodes.
-          ref: 4555121daa4441a8811a40c6fcf7c827871711f0
+          # Matching hosted runtime opcodes and executable TLS support.
+          ref: de7a89a19358e9019465c8b50a4a26dca611236a
           submodules: recursive
       - uses: actions/checkout@v4
         with:
@@ -110,7 +110,7 @@ jobs:
       - name: Build pTOS with directory handles and the ELF interpreter
         run: |
           make ${{ matrix.kernel }}_defconfig
-          CONFIG_= python3 -m setconfig CONF_WITH_XFS=y CONF_WITH_ELF_SHARED=y CONF_WITH_X86_64_MEMTEST=n
+          CONFIG_= python3 -m setconfig CONF_WITH_ELF_SHARED=y CONF_WITH_X86_64_MEMTEST=n
           make -j2 ${{ matrix.image }} obj/ldso/ld.so
       - name: Build, install and call the shared library
         working-directory: candidate
@@ -122,6 +122,18 @@ jobs:
           sh tests/libcmpt/check.sh "$CROSSPREFIX" "$RUNNER_TEMP/stage" "$RUNNER_TEMP/client.elf"
           sh tests/libcmpt/boot.sh ${{ matrix.target }} "$GITHUB_WORKSPACE" "$RUNNER_TEMP/client.elf" "$RUNNER_TEMP/stage/lib/libcmpt.so"
           sh tests/libcmpt/boot.sh ${{ matrix.target }} "$GITHUB_WORKSPACE" "$RUNNER_TEMP/client.elf.shared" "$RUNNER_TEMP/stage/lib/libcmpt.so" "$RUNNER_TEMP/stage/lib/libc.so"
+      - name: Boot the hosted C++ runtime probes
+        working-directory: candidate
+        env:
+          CROSSPREFIX: ${{ matrix.prefix }}
+          PTLIBC_BOOT_EXPECT: 'Hosted runtime client: PASS'
+          PTLIBC_BOOT_FAILURE: 'Hosted runtime failed:'
+        run: |
+          stage="$RUNNER_TEMP/stage"
+          sh tests/hosted-runtime/check.sh "$CROSSPREFIX" "$stage" "$RUNNER_TEMP/hosted.elf"
+          sh tests/hosted-runtime/check.sh "$CROSSPREFIX" "$stage" "$RUNNER_TEMP/hosted.elf.shared" shared
+          sh tests/libcmpt/boot.sh ${{ matrix.target }} "$GITHUB_WORKSPACE" "$RUNNER_TEMP/hosted.elf" "$stage/lib/libcmpt.so"
+          sh tests/libcmpt/boot.sh ${{ matrix.target }} "$GITHUB_WORKSPACE" "$RUNNER_TEMP/hosted.elf.shared" "$stage/lib/libcmpt.so" "$stage/lib/libc.so"
       - name: Boot the m68k register-ABI consumer
         if: matrix.target == 'M68K'
         working-directory: candidate

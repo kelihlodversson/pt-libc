@@ -50,6 +50,21 @@ Link the standard pTOS ELF startup object first, the application next, then the 
 
 The result is a static pTOS x32 executable. To build for ARM or m68k, select its preset and compiler prefix from the table. Match the application's ABI to the chosen library variant.
 
+## Native hosted runtime
+
+On x32, ARM and m68k MMU kernels with the hosted runtime syscalls, pt/libc
+provides the pthread subset needed by GCC gthread, native realtime and
+monotonic clocks, and 64-bit file status. ELF executables can use compiler
+TLS with link-time-resolved offsets. Compile with `-fuse-cxa-atexit` on SDKs
+where it is disabled by default to register C++ thread-exit destructors.
+Native pthreads retain a per-thread `errno` through the public header. The
+global symbol remains available for legacy binaries.
+
+`clock_gettime` uses the existing 32-bit `time_t` and reports overflow.
+The native `Tclock_gettime64` binding returns the kernel's wider result.
+Use `stat64`, `lstat64` and `fstat64` for wide file sizes and timestamps.
+The historical `struct stat` layout remains available.
+
 ## Shared ELF libc
 
 `make CROSSPREFIX="$cross" libc.so` builds the ELF shared C library and its dependency `libcmpt.so`. Install both with `make CROSSPREFIX="$cross" install-libs`. The loader searches the guest directory `/GEMSYS/LIB/<architecture>` for their SONAMEs. The installed `elfcrt0.o` supports static and dynamic linking.

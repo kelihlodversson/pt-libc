@@ -62,6 +62,7 @@ void *realloc(void *r, size_t n)
 		/* block too small, get new one */
 		struct mem_chunk *head, *s, *next;
 
+		lock_heap();
 		head = &_mchunk_free_list;
 		next = head->next;
 		while (next != head && next < p)
@@ -84,6 +85,7 @@ void *realloc(void *r, size_t n)
 			prev = next->prev;
 			prev->next = next->next;
 			next->next->prev = prev;
+			unlock_heap();
 		} else
 		{
 			void *newr;

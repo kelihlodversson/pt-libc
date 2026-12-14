@@ -8,11 +8,18 @@
 #include <unistd.h>
 #include <mint/runtime_context.h>
 #include "elfcrt.h"
+#ifdef __PTLIBC_NATIVE_THREADS
+#include "thread_internal.h"
+#endif
 
+#define AT_PHDR 3
+#define AT_PHENT 4
+#define AT_PHNUM 5
 #define AT_BASE 7
 #define AT_EXECFN 31
 #define AT_PTOS_BASEPAGE 0x5000
 #define AT_PTOS_ENTRY_TYPE 0x5006
+#define AT_PTOS_LOADBIAS 0x5002
 #define PTOS_ENTRY_ACCESSORY 1
 
 extern long _stksize;
@@ -102,6 +109,12 @@ void __CDECL __libc_start_main(const uint32_t *stack, ExitFn finalizer, LibcMain
     if (argc > 16384 || argv[argc])
         no_startup();
     __libc_elf_publish_vectors(argc, argv, argv + argc + 1);
+#ifdef __PTLIBC_NATIVE_THREADS
+    if (getauxval(AT_PHENT) == 32 &&
+        __ptos_tls_start((const uint32_t *)(uintptr_t)getauxval(AT_PHDR),
+                         getauxval(AT_PHNUM), getauxval(AT_PTOS_LOADBIAS)))
+        no_startup();
+#endif
     (void)Pdomain(1);
     if (_stksize > 0)
         (void)Psetlimit(PSETLIMIT_STACK, _stksize);
@@ -110,7 +123,7 @@ void __CDECL __libc_start_main(const uint32_t *stack, ExitFn finalizer, LibcMain
             no_startup();
         __libc_rtld_fini = finalizer;
     }
-#if defined(__GCC_HAVE_INITFINI_ARRAY_SUPPORT) && !defined(PTLIBC_SHARED)
+#if !defined(PTLIBC_SHARED) && (defined(__GCC_HAVE_INITFINI_ARRAY_SUPPORT) || defined(__PTLIBC_NATIVE_THREADS))
     else
         __main();
 #endif

@@ -17,6 +17,9 @@ int chdir(const char *filename);
 int execve(const char *path, char *const argv[], char *const envp[]);
 unsigned int sleep (unsigned int __seconds);
 char* getcwd(char* buffer, size_t bufflen);
+int rmdir(const char *);
+int symlink(const char *, const char *);
+ssize_t readlink(const char *, char *, size_t);
 
 #ifdef __cplusplus
 }
