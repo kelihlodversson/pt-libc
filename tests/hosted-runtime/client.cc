@@ -27,7 +27,7 @@ alignas(PTLIBC_TEST_TLS_ALIGNMENT) static thread_local int initialized = 73;
 static thread_local int zeroed;
 #if PTLIBC_TEST_TLS_ALIGNMENT == 4
 /* Keep the small TLS block's rounded extent off the 16-byte TCB boundary. */
-[[gnu::used]] static thread_local int tls_padding[2];
+[[gnu::used]] static thread_local int tls_padding_first, tls_padding_second;
 #endif
 static int constructor_tls;
 
