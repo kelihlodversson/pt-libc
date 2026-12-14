@@ -6,6 +6,8 @@ extern "C" {
 #endif
 
 int isatty (__ptos_fd_t handle);
+char *ttyname(__ptos_fd_t handle);
+int ttyname_r(__ptos_fd_t handle, char *buffer, size_t size);
 ssize_t read (__ptos_fd_t __fd, void *__buf, size_t __nbytes);
 ssize_t write (__ptos_fd_t __fd, __const void *__buf, size_t __n);
 __ptos_fd_t open(const char *filename, int access, ...);

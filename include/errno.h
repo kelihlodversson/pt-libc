@@ -37,7 +37,10 @@ int *__errno_location(void);
 #define ERANGE  88
 #define EDOM    89
 #define EMFILE 35
+#define ESPIPE 6
 #define EPIPE 81
+#define ENOTTY 87
+#define ENOSPC 91
 #define EINTR 128
 #define ENOTSOCK 300
 #define EDESTADDRREQ 301
