@@ -93,44 +93,6 @@ jobs:
       - name: Check with sanitizers
         run: HOSTCC='cc -fsanitize=address,undefined -fno-pie -no-pie' python3 tests/getcookie/test.py
 
-  build:
-    runs-on: ubuntu-22.04
-    strategy:
-      fail-fast: false
-      matrix:
-        cross_tool: [ "m68k-atari-mint", "m68k-atari-mintelf" ]
-    steps:
-      - uses: actions/checkout@v4
-      - name: Setup environment
-        env:
-          PROJECT_VERSION: "0.55"
-          CROSS_TOOL: ${{ matrix.cross_tool }}
-        run: ./.scripts/setup_env.sh
-      - name: Install packages
-        run: |
-          SYSROOT_DIR="/" ./.scripts/install-freemint.sh binutils gcc mintbin
-          ./.scripts/install-freemint.sh mintlib fdlibm gemlib
-      - name: build
-        run: ./.scripts/build.sh
-      - name: Install snapshot upload key
-        id: snapshot-key
-        if: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' }}
-        env:
-          SSH_ID: ${{ secrets.SSH_ID_JOSKA }}
-        run: |
-          if [ -z "$SSH_ID" ]; then
-            echo '::notice::Skipping snapshot upload because SSH_ID_JOSKA is not configured.'
-            exit 0
-          fi
-          ./.scripts/install_ssh_id.sh
-          echo 'installed=true' >> "$GITHUB_OUTPUT"
-      - name: Deploy snapshot
-        if: steps.snapshot-key.outputs.installed == 'true'
-        env:
-          COMMITER_NAME: ${{ github.event.commits[0].author.name }}
-          COMMITER_EMAIL: ${{ github.event.commits[0].author.email }}
-        run: ./.scripts/deploy.sh
-
   libcmpt:
     name: Shared libc and libcmpt (${{ matrix.target }})
     runs-on: ubuntu-24.04
