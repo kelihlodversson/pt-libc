@@ -101,11 +101,6 @@ jobs:
         cross_tool: [ "m68k-atari-mint", "m68k-atari-mintelf" ]
     steps:
       - uses: actions/checkout@v4
-      - name: Install SSH keys
-        if: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' }}
-        env:
-          SSH_ID: ${{ secrets.SSH_ID_JOSKA }}
-        run: ./.scripts/install_ssh_id.sh
       - name: Setup environment
         env:
           PROJECT_VERSION: "0.55"
@@ -117,8 +112,20 @@ jobs:
           ./.scripts/install-freemint.sh mintlib fdlibm gemlib
       - name: build
         run: ./.scripts/build.sh
-      - name: deploy
+      - name: Install snapshot upload key
+        id: snapshot-key
         if: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' }}
+        env:
+          SSH_ID: ${{ secrets.SSH_ID_JOSKA }}
+        run: |
+          if [ -z "$SSH_ID" ]; then
+            echo '::notice::Skipping snapshot upload because SSH_ID_JOSKA is not configured.'
+            exit 0
+          fi
+          ./.scripts/install_ssh_id.sh
+          echo 'installed=true' >> "$GITHUB_OUTPUT"
+      - name: Deploy snapshot
+        if: steps.snapshot-key.outputs.installed == 'true'
         env:
           COMMITER_NAME: ${{ github.event.commits[0].author.name }}
           COMMITER_EMAIL: ${{ github.event.commits[0].author.email }}
