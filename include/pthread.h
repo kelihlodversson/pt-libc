@@ -3,6 +3,7 @@
 
 #include <stddef.h>
 #include <stdint.h>
+#include <signal.h>
 #include <time.h>
 
 #ifdef __cplusplus
@@ -56,6 +57,7 @@ int pthread_join(pthread_t, void **);
 int pthread_detach(pthread_t);
 pthread_t pthread_self(void);
 int pthread_equal(pthread_t, pthread_t);
+int pthread_sigmask(int, const sigset_t *, sigset_t *);
 void pthread_exit(void *) __attribute__((noreturn));
 
 int pthread_key_create(pthread_key_t *, void (*)(void *));
