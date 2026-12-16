@@ -115,6 +115,19 @@ a live PTY endpoint on kernels with the PTY information ioctl.
 Serial line signaling and controlling-terminal job control require kernel
 support. The PTY stores speed settings as terminal attributes.
 
+## Signals and interval timers
+
+`<signal.h>` exposes the MiNT signal numbers, signal sets and dispositions.
+Use `pthread_sigmask` to change the calling thread's mask and `kill` or
+`raise` for process-directed delivery. The MiNT disposition syscall briefly
+unblocks the installed signal before `sigaction` restores the caller's mask,
+so an already pending signal can be delivered during installation. Custom
+handlers require the native 32-bit signal argument ABI on m68k.
+
+`<sys/time.h>` provides `getitimer` and `setitimer`. pTOS supports `ITIMER_REAL`
+with `SIGALRM` delivery. Timer inputs round up to whole milliseconds for the
+MiNT timer syscall.
+
 ## Userspace GEMDOS compatibility
 
 The native pTOS SDK builds `libcmpt.so` for m68k (68020+, stack arguments and 32-bit int), ARM (A32 hard-float) and x32. To build just the shared object, select the preset above and run `make CROSSPREFIX="$cross" libcmpt.so`. The output is `build/cmpt/<compiler-target>/libcmpt.so`. The normal `install-libs` target stages it alongside `libc.a`. For a guest installation, place `LIBCMPT.SO` alongside `LD.SO` under `/GEMSYS/LIB/M68K`, `/GEMSYS/LIB/ARM` or `/GEMSYS/LIB/X32`, respectively.
