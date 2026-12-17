@@ -3,7 +3,7 @@
  *
  * mint/osbind.h includes this (instead of arch/m68k/osbind.h) on ARM and
  * uses these to build the same GEMDOS/BIOS/XBIOS function definitions as
- * on m68k. See https://github.com/kelihlodversson/pt-libc/issues/1 for
+ * on m68k. See https://github.com/kelihlodversson/ptLibc/issues/1 for
  * how this ABI was derived from pTOS's bios/arch/arm/vectorsasm.S and
  * bdos/arch/arm/rwa.S.
  *

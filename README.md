@@ -2,7 +2,7 @@
 
 ptLibc is a small C library for GEMDOS programs on m68k, ARM and x32. It provides C headers, the static and shared C libraries `libc.a` and `libc.so`, the ptOS compatibility library `libcmpt.so`, and the startup objects that connect a program's `main` to the operating system. It grew out of [FreeMiNT libcmini](https://github.com/freemint/libcmini) and supports both classic Atari software and [ptOS](https://github.com/kelihlodversson/pTOS).
 
-If you are migrating from libcmini, change the archive name from `libcmini.a` to `libc.a` and the linker option from `-lcmini` to `-lc`. The maintained repository is [kelihlodversson/pt-libc](https://github.com/kelihlodversson/pt-libc). A shared `libc.so` is planned.
+If you are migrating from libcmini, change the archive name from `libcmini.a` to `libc.a` and the linker option from `-lcmini` to `-lc`. The maintained repository is [kelihlodversson/ptLibc](https://github.com/kelihlodversson/ptLibc). A shared `libc.so` is planned.
 
 ## Build prerequisites
 

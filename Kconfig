@@ -51,7 +51,7 @@ config ARCH_ARM
 	  a packed argument struct instead. This hasn't yet been tested
 	  end to end against a running pTOS, only built and, where
 	  practical, exercised in isolation under qemu-arm. See
-	  https://github.com/kelihlodversson/pt-libc/issues/1 for
+	  https://github.com/kelihlodversson/ptLibc/issues/1 for
 	  details and progress.
 
 config ARCH_X86_64

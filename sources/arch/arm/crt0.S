@@ -17,7 +17,7 @@
 @    arguments from r0-r7, never from the stack, so nothing ever reads
 @    past sp on a trap
 @
-@ See https://github.com/kelihlodversson/pt-libc/issues/1.
+@ See https://github.com/kelihlodversson/ptLibc/issues/1.
 @
 
 #include "libc-symbols.h"
