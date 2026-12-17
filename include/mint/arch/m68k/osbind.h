@@ -2,7 +2,7 @@
  * arch/m68k/osbind.h - m68k trap primitives for GEMDOS/BIOS/XBIOS bindings
  *
  * Moved out of mint/osbind.h verbatim as part of the ARM port (see
- * https://github.com/kelihlodversson/pt-libc/issues/1): mint/osbind.h
+ * https://github.com/kelihlodversson/ptLibc/issues/1): mint/osbind.h
  * now just includes the right arch/<cpu>/osbind.h and keeps the shared
  * GEMDOS/BIOS/XBIOS function definitions built on top of it.
  *

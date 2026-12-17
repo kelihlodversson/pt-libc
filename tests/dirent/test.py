@@ -1,4 +1,4 @@
-"""Exercise both pt/libc directory implementations with modeled GEMDOS calls."""
+"""Exercise both ptLibc directory implementations with modeled GEMDOS calls."""
 import os
 from pathlib import Path
 import shlex

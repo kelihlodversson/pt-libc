@@ -4,7 +4,7 @@
 # Copyright (C) 2017 The EmuTOS development team.
 #
 # This file is distributed under the GPL, version 2 or at your
-# option any later version.  See https://www.gnu.org/licenses/gpl-2.0.html for details. Adapted from pTOS/EmuTOS (https://github.com/kelihlodversson/pTOS) for use in pt/libc.
+# option any later version.  See https://www.gnu.org/licenses/gpl-2.0.html for details. Adapted from pTOS/EmuTOS (https://github.com/kelihlodversson/pTOS) for use in ptLibc.
 #
 # This provides the same configuration targets as the Linux kernel:
 #

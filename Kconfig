@@ -1,11 +1,11 @@
 #
-# Kconfig - top level configuration menu for pt/libc
+# Kconfig - top level configuration menu for ptLibc
 #
 # This is distributed under the GPL, version 2 or at your option any later
 # version, as the configuration system itself is adapted from pTOS/EmuTOS'
 # tools/genconfig.py and tools/kconfig.mk (Copyright (C) 2017 The EmuTOS
 # development team). The configuration symbols and library code they
-# describe remain under pt/libc's own license (see LICENSE.txt).
+# describe remain under ptLibc's own license (see LICENSE.txt).
 #
 # The configuration system works like the one used by the Linux kernel:
 #
@@ -27,7 +27,7 @@ choice
 	prompt "Target architecture"
 	default ARCH_M68K
 	help
-	  Select the CPU architecture to build pt/libc for.
+	  Select the CPU architecture to build ptLibc for.
 
 config ARCH_M68K
 	bool "m68k (Atari/MiNT)"
@@ -51,7 +51,7 @@ config ARCH_ARM
 	  a packed argument struct instead. This hasn't yet been tested
 	  end to end against a running pTOS, only built and, where
 	  practical, exercised in isolation under qemu-arm. See
-	  https://github.com/kelihlodversson/pt-libc/issues/1 for
+	  https://github.com/kelihlodversson/ptLibc/issues/1 for
 	  details and progress.
 
 config ARCH_X86_64

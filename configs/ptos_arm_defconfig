@@ -4,7 +4,7 @@
 # trap layer (osbind.h/mintbind.h) are implemented, including the
 # handful of BIOS/XBIOS calls needing more than 4 arguments. This
 # hasn't been tested end to end against a running pTOS yet. See
-# https://github.com/kelihlodversson/pt-libc/issues/1 for details.
+# https://github.com/kelihlodversson/ptLibc/issues/1 for details.
 
 ARCH_ARM=y
 STDIO_MAP_NEWLINE=y

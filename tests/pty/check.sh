@@ -1,5 +1,5 @@
 #!/bin/sh
-# Link the public PTY probe against an installed pt/libc SDK.
+# Link the public PTY probe against an installed ptLibc SDK.
 set -eu
 prefix=${1:?compiler prefix}
 stage=${2:?staged SDK prefix}

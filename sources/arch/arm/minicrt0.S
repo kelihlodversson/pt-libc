@@ -7,7 +7,7 @@
 @ jumping to _crtinit_noargs() (minimain.c) instead of _crtinit()
 @ (main.c). See crt0.S's comment for why ARM's startup is this short.
 @
-@ See https://github.com/kelihlodversson/pt-libc/issues/1.
+@ See https://github.com/kelihlodversson/ptLibc/issues/1.
 @
 
 #include "libc-symbols.h"

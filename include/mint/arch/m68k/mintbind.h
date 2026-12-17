@@ -4,7 +4,7 @@
  *
  * Moved out of mint/mintbind.h verbatim, the same way mint/osbind.h's
  * own primitives were split into arch/m68k/osbind.h and arch/arm/osbind.h
- * -- see https://github.com/kelihlodversson/pt-libc/issues/1.
+ * -- see https://github.com/kelihlodversson/ptLibc/issues/1.
  */
 
 #ifndef _MINT_ARCH_M68K_MINTBIND_H

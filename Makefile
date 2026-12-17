@@ -109,7 +109,7 @@ CSRCS= $(wildcard $(SRCDIR)/*.c)
 # sources/purec/*.s (memmove, via memcpy.c's memmove alias below) --
 # neither of which exists for ARM or x86_64. Pull them in for ARM/x86_64:
 # adding them unconditionally would duplicate-define memset against
-# arch/m68k/memset.S for m68k builds. See kelihlodversson/pt-libc#5 --
+# arch/m68k/memset.S for m68k builds. See kelihlodversson/ptLibc#5 --
 # these were the first real symbols an actual GEMDOS ARM binary
 # (pTOS's standalone emucon2.tos) needed at link time that toolchain-only
 # verification (#2) never exercised.

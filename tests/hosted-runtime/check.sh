@@ -1,5 +1,5 @@
 #!/bin/sh
-# Build the ELF TLS/thread/clock/filesystem probe against the staged pt/libc.
+# Build the ELF TLS/thread/clock/filesystem probe against the staged ptLibc.
 set -eu
 prefix=${1:?compiler prefix}
 stage=${2:?staged SDK prefix}

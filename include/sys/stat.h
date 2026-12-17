@@ -1,13 +1,13 @@
 /*
  * sys/stat.h - file status
  *
- * pt/libc's own, self-contained version: on m68k this used to be found
+ * ptLibc's own, self-contained version: on m68k this used to be found
  * via the mint(elf) cross toolchain's bundled sysroot header instead
  * (which happened to work since nothing else in this include tree also
  * defines these names), but the ARM toolchain's bundled newlib headers
  * define a conflicting set of internal __int32_t/__uid_t/etc. types that
  * clash with this library's own <sys/types.h>. Providing this file keeps
- * pt/libc self-contained on both, rather than depending on whatever the
+ * ptLibc self-contained on both, rather than depending on whatever the
  * cross toolchain happens to ship.
  *
  * struct stat here matches the one already used internally by

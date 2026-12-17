@@ -70,7 +70,7 @@ int main(void)
         "-Wall", "-Wextra", "-Werror", "-I" + str(work),
     ]
     for arch in ("__arm__", "__x86_64__", "__m68k__"):
-        # Select the guest binding only when compiling pt/libc. The harness
+        # Select the guest binding only when compiling ptLibc. The harness
         # uses the host's system headers and must keep its native macros.
         obj = work / "getcook.o"
         subprocess.run(cc + ["-U__x86_64__", "-U__arm__", "-D__ptos__", "-D" + arch,

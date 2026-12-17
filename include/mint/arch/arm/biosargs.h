@@ -10,7 +10,7 @@
  * This is part of the trap ABI shared with pTOS's own copy of this file
  * (bios/arch/arm/biosargs.h in the pTOS repo) -- keep the field order and
  * types in sync between the two. See
- * https://github.com/kelihlodversson/pt-libc/issues/4 and
+ * https://github.com/kelihlodversson/ptLibc/issues/4 and
  * https://github.com/kelihlodversson/pTOS/issues/217.
  */
 

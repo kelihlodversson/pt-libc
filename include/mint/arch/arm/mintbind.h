@@ -12,7 +12,7 @@
  * BDOS's osif() a pointer to it -- and osif() (bdos/bdosmain.c) reads
  * arguments out of that block by index ("pw[N]"), not through a plain
  * AAPCS call, so it isn't limited to 4. See
- * https://github.com/kelihlodversson/pt-libc/issues/1.
+ * https://github.com/kelihlodversson/ptLibc/issues/1.
  */
 
 #ifndef _MINT_ARCH_ARM_MINTBIND_H

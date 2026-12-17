@@ -1,4 +1,4 @@
-"""Check pt/libc's production poll adapters with a modeled GEMDOS trap."""
+"""Check ptLibc's production poll adapters with a modeled GEMDOS trap."""
 import os
 from pathlib import Path
 import shlex
