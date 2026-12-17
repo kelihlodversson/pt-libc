@@ -39,7 +39,7 @@ int main(int argc, char *argv[])
 
         cls();
         Cconws("stdio test" NEWLINE "----------" NEWLINE NEWLINE);
-        Cconws("These tests require pt/libc to be compiled using -DSTDIO_MAP_NEWLINE." NEWLINE NEWLINE);
+        Cconws("These tests require ptLibc to be compiled using -DSTDIO_MAP_NEWLINE." NEWLINE NEWLINE);
         Cconws("[1] Output to stdout" NEWLINE);
         Cconws("[2] Output redirected to file" NEWLINE);
         Cconws(NEWLINE "[0] Quit" NEWLINE);

@@ -4,7 +4,7 @@
  * Any source file that needs to test a Kconfig symbol from C
  * (#if SOME_SYMBOL) should #include <config.h>, which pulls in the
  * generated obj/autoconf.h (found via -Iobj in the Makefile's INCLUDE) --
- * the same convention pTOS itself uses. Nothing in pt/libc needs this
+ * the same convention pTOS itself uses. Nothing in ptLibc needs this
  * today: the architecture choice is tested via the compiler's own
  * __arm__ built-in rather than a Kconfig symbol, and STDIO_WITH_LONG_LONG/
  * STDIO_MAP_NEWLINE are passed directly as -D flags by the Makefile. But

@@ -10,7 +10,7 @@ CURRENT STATE:
 
 USAGE:
 
-  Compile one version with pt/libc and run it in an emulator.
+  Compile one version with ptLibc and run it in an emulator.
 
   Compile another version in an environment which will give correct
   results. E.g. Linux:

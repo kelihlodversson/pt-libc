@@ -13,7 +13,7 @@
  *
  * Note: On x86-64 ILP32, pointers are 32-bit but the kernel is LP64.
  * The struct fields below use the same types as the ARM version,
- * since pt/libc's userspace is ILP32 (32-bit pointers).
+ * since ptLibc's userspace is ILP32 (32-bit pointers).
  */
 
 #ifndef _MINT_ARCH_X86_64_BIOSARGS_H
